@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terranova tents in their weather</title>
+<meta name="claude:search" content="Interactive 3D tent viewer for a Terranova rebrand concept: three real tents, each pitched in the place it suits. A red four-season tent on a snowy alpine ridge, a neon green three-season tent in a high meadow facing the Matterhorn, and a light backpacking tent in soft green hills. Drag to turn 360 degrees, zoom, raise the wind, and light the tent from inside. Product configurator, buying guide, weather simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<script>
+/* each tent, the place it is pitched in, and the light there */
+window.TENTS={
+ 'river-pro':{id:'river-pro',dir:'l',theme:'alpine',view:'view4.webp',bytes:5562026,yaw:18,sun:[-37,11],sunC:[1,.651,.381],sunE:2.5,dusk:[.36,.19,.165],ex:[1.24,1.75],wind:22,maxWind:60,gusts:[14,34,58],lumens:120,
+  fly:[.36,.017,.014],TR:[.80,.050,.020],glow:[2.08,.195,.078],tr:[.62,.055,.030],sheen:[.5,.22,.2],hem:[.030,.018,.012],ink:[.020,.004,.004],tub:[.030,.017,.013],web:[.0075,.008,.0103],cord:[[.05,.05,.055],[.55,.52,.45]],
+  views:{ridge:[[-2.0,1.02,6.2],[.08,.93,0]],door:[[.55,.72,3.35],[-.05,.50,.5]],fabric:[[-.93,.46,2.21],[-.46,.27,.90]],corner:[[-1.52,.22,1.22],[-1.13,.035,.70]]},
+  name:'Cloud River Pro',say:'The four-season one. For exposed ground, wind and settled snow.',facts:['2 people','1.86 kg','3,000 mm fly','115 cm high'],credit:'Terrain: swisstopo',load:'Pitching on the ridge'},
+ 'mongar':{id:'mongar',dir:'m',theme:'meadow',view:'view.webp',bytes:5245390,yaw:0,sun:[-1,4.6],sunC:[1,.60,.30],sunE:9.5,dusk:[.21,.125,.125],ex:[.90,1.75],wind:10,maxWind:50,gustCap:1.3,gusts:[11,25,41],lumens:120,
+  blade:[.105,.175,.036],lupin:[.27,.19,.44],fly:[.50,.86,.004],trim:[.030,.034,.030],hemW:.034,TR:[.86,1.34,.02],glow:[1.5,2.8,.12],tr:[.86,1.62,.012],sheen:[.25,.42,.05],hem:[.026,.029,.026],ink:[.012,.016,.010],tub:[.030,.033,.030],web:[.012,.013,.012],cord:[[.45,.80,.02],[.70,.72,.68]],
+  views:{ridge:[[-2.0,1.02,6.2],[.08,.93,0]],door:[[.45,.72,3.45],[-.05,.50,.5]],fabric:[[-1.10,.50,2.45],[-.42,.33,.90]],corner:[[-1.62,.26,1.30],[-1.13,.06,.70]]},
+  name:'Mongar',say:'The three-season one. For high meadows, long evenings and a mild breeze.',facts:['2 people','1.82 kg','3,000 mm fly','110 cm high'],credit:'Terrain: swisstopo',load:'Pitching in the meadow'},
+ 'cloud-up':{id:'cloud-up',dir:'c',theme:'meadow',view:'view.webp',bytes:4607700,yaw:0,sun:[13,4.64],sunC:[1,.63,.33],sunE:10.5,dusk:[.20,.12,.125],ex:[.68,1.7],wind:40,maxWind:40,gusts:[11,25,41],lumens:150,
+  blade:[.105,.205,.036],lupin:[.24,.16,.41],fly:[.74,.71,.65],fade:[.80,.36,.11],fadeP:[6,8],trim:[.46,.44,.42],hemW:.007,TR:[1.6,.86,.32],glow:[2.9,1.7,.75],H:[.55,.32,-.15],Dt:[-.62,.30,.75],tr:[.60,.52,.40],sheen:[.4,.38,.34],hem:[.42,.40,.37],ink:[.012,.011,.011],tub:[.88,.33,.012],web:[.42,.40,.38],cord:[[.72,.47,.05],[.72,.47,.05]],
+  views:{ridge:[[-3.95,1.10,4.97],[-.20,.90,-.20]],door:[[-3.35,.74,1.75],[-.45,.42,0]],fabric:[[-.55,.50,2.55],[.22,.36,.5]],corner:[[-1.42,.28,1.42],[-.88,.09,.68]]},
+  name:'Cloud Up EXT',say:'The light one. For low green hills and miles between camps.',facts:['2 people','0.98 kg','1,500 mm fly','105 cm high'],credit:'Terrain: swisstopo',load:'Pitching in the hills'}
+};
+/* Test 2: the same tent and place with the cover off */
+window.INNERS={
+ 'river-pro':{say:'The frame and inner tent. Crossed poles and a solid fabric wall that holds warmth.',facts:['210 × 135 cm floor','110 cm high','Two doors','Aluminium poles'],load:'Taking the cover off'},
+ 'mongar':{say:'The frame and inner tent. One jointed pole set, with mesh walls to let the air through.',facts:['210 × 135 cm floor','105 cm high','Two doors','7001 aluminium poles'],load:'Taking the cover off'},
+ 'cloud-up':{say:'The frame and inner tent. Tall at the head, low at the feet, nothing it doesn’t need.',facts:['210 × 130 cm floor','100 cm high','One door','10D nylon mesh'],load:'Taking the cover off'}};
+/* #mongar is the pitched tent, #mongar/inner the frame and inner tent, #mongar/lift the scroll from one to the other */
+window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'?'/'+b:'')};
+{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift')document.documentElement.classList.add('t3','at0')}document.documentElement.dataset.s=SCENE.id;
+</script>
+<style>
+/* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */
+:root{color-scheme:dark;--ink:#f6f5f1;--dim:rgba(246,245,241,.84);--bg:#1d2433}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Test 3: the page scrolls, the picture stays */
+#track,#hint,#end{display:none}
+.t3,.t3 body{height:auto;overflow:visible}.t3{overflow-y:auto;overflow-x:hidden;background:#fff;scrollbar-width:none}.t3::-webkit-scrollbar{display:none}
+.t3 #track{display:block;height:620vh;pointer-events:none}
+.t3 .ui{background:none!important}
+.t3 .ui::before,.t3 .ui::after{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--sh,1);background:linear-gradient(to top,rgba(14,17,16,.62),rgba(14,17,16,.30) 20%,transparent 40%)}
+.t3 .ui::after{opacity:var(--st,1);background:linear-gradient(to bottom,rgba(24,24,30,.50),rgba(24,24,30,.30) 10%,transparent 24%)}
+.t3 .top,.t3 .name,.t3 #hint{transition:color .5s,opacity .5s;color:#f6f5f1}
+.t3.wt .top,.t3.wn .name{color:#17181a}
+.t3 .top a,.t3 .views button,.t3 .name a,.t3 .name p,.t3 .credit{color:inherit!important}
+.t3 .top a:not([aria-current]):not(:hover),.t3 .views button:not([aria-pressed=true]):not(:hover),.t3 .name a:not([aria-current]):not(:hover){opacity:.72}
+.t3.mid .name{opacity:0}.t3.mid .name a{pointer-events:none}
+.t3 #tests a{white-space:nowrap}
+.t3 .words,.t3 .credit{transition:opacity .4s}.t3.close .words,.t3.close .credit{opacity:0}
+.t3 .dials{display:none}
+.t3 .views{transition:opacity .4s,visibility .4s}.t3:not(.at0):not(.at1) .views{opacity:0;visibility:hidden}
+.t3 #end{display:block}
+.t3 .words{display:grid}.t3 .words>*{grid-area:1/1;transition:opacity .45s,visibility .45s;align-self:end}.t3:not(.bare) #end,.t3.bare #begin{opacity:0;visibility:hidden}
+.t3 #hint{display:flex;align-items:center;gap:12px;grid-row:3;grid-column:2;align-self:end;font-size:15px;pointer-events:none}
+.t3:not(.at0) #hint{opacity:0}
+#hint i{width:2px;height:34px;background:linear-gradient(currentColor,currentColor) 0 0/100% 40% no-repeat rgba(246,245,241,.35);animation:dn 1.9s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes dn{0%{background-position:0 -70%}70%,100%{background-position:0 170%}}
+@media(max-width:700px){.t3 #hint{grid-row:3;grid-column:1;justify-self:start}.t3 .name{grid-row:2}.t3.at1 #hint{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D view of the tent. Drag to turn around it, scroll or pinch to zoom. Arrow keys also work."></canvas>
+
+<style>
+.ui{position:fixed;inset:0;pointer-events:none;padding:clamp(16px,2.6vw,36px);display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;gap:16px;transition:opacity .8s;background:linear-gradient(to top,rgba(20,22,26,.62),rgba(20,22,26,.28) 18%,transparent 36%),linear-gradient(to bottom,rgba(20,22,26,.38),transparent 16%)}
+html:not([data-s=river-pro]) .ui{background:radial-gradient(90% 60% at 0 100%,rgba(14,17,12,.55),transparent 70%),linear-gradient(to top,rgba(14,17,12,.66),rgba(14,17,12,.34) 20%,transparent 40%),linear-gradient(to bottom,rgba(24,24,30,.66),rgba(24,24,30,.46) 12%,transparent 27%)}
+.ui>*{pointer-events:none}.ui a{pointer-events:auto}.ui button,.ui input,.ui label{pointer-events:auto}
+.top{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px}
+.logo{display:block;width:clamp(180px,18vw,270px);height:auto}
+#modes{display:flex;gap:18px;pointer-events:auto;font-size:15px;margin-bottom:6px}#modes a{color:rgba(246,245,241,.8);text-decoration:none;padding:12px 0;min-height:44px}#modes a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}#modes a:hover{color:var(--ink)}
+#tests{display:flex;gap:18px;pointer-events:auto;font-size:15px;font-weight:500;letter-spacing:0}#tests a{color:rgba(246,245,241,.8);text-decoration:none;padding:12px 0;margin:-12px 0}#tests a[aria-current],#tests a:hover{color:var(--ink)}#tests a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+#stat{font-variant-numeric:tabular-nums}
+.credit{font-size:13px;margin-top:8px;color:var(--dim)}
+.views{display:flex;gap:4px;justify-self:end;margin:-10px -12px -10px 0}
+.views button{background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;color:rgba(246,245,241,.8)}
+.views button[aria-pressed=true],.views button:hover{color:var(--ink)}
+.name{align-self:end;grid-row:3}
+h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.name p{margin-top:12px;max-width:34ch;color:var(--dim)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:14px;padding:0;list-style:none}
+.dials{grid-row:3;grid-column:2;align-self:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;width:min(560px,52vw)}
+.n{white-space:nowrap;font-size:clamp(30px,3.6vw,52px);line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.n small{font-size:14px;letter-spacing:0;margin-left:6px;white-space:nowrap;color:var(--dim)}
+.dial output{display:flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px;line-height:1.25}
+.kinds{display:flex;gap:16px}.kinds button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;font-size:15px;color:rgba(246,245,241,.7);white-space:nowrap}.kinds button[aria-pressed=true],.kinds button:hover{color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0 0 -8px;cursor:pointer;display:block;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--ink) var(--p),rgba(246,245,241,.35) var(--p))}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(to right,var(--ink) var(--p),rgba(246,245,241,.35) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);transition:opacity 1.2s;text-align:center;padding:24px}
+#load.off{opacity:0;pointer-events:none}
+#load b{font-weight:500;font-size:28px;letter-spacing:-.03em}
+#load i{display:block;width:180px;height:2px;background:linear-gradient(to right,var(--ink) var(--p,0%),rgba(246,245,241,.3) var(--p,0%))}
+#load{background:var(--poster,var(--bg)) center/cover;place-content:end center;padding:0}#load b{position:absolute;clip-path:inset(50%)}#load.bad b{position:static;clip-path:none;padding:0 24px 24px;font-size:20px}#load i{width:100vw;height:3px}
+@media(max-width:700px){
+ .ui{grid-template:auto 1fr auto/minmax(0,1fr)}
+ .top{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.logo{order:-1;width:min(58vw,240px);margin:4px 0 10px}.views{justify-self:center;margin:-8px 0 0}
+ .name{grid-row:2;align-self:end}.name p{display:none}.facts{margin-top:10px;gap:2px 16px;font-size:14px}
+ .dials{grid-row:3;grid-column:1;width:100%;gap:22px}.n{font-size:28px}.n small{font-size:13px;margin-left:4px}.dial output,.kinds button{font-size:14px}.kinds{gap:12px}.facts,.credit{font-size:13px}
+}
+@media(max-height:480px){.name p,.facts{display:none}}
+</style>
+<main class="ui" id="ui">
+ <header class="top"><nav id="tests" aria-label="Tents"></nav>
+ <svg class="logo" viewBox="168 279 1835 207" role="img" aria-label="Terranova"><path id="mark" fill="currentColor" fill-rule="evenodd" d="M168 281L348 281L348 337L291 337L291 479L223 479L223 337L168 337ZM363 281L505 281L505 331L424 331L424 352L499 352L499 399L424 399L424 426L505 426L505 479L363 479ZM532 281H612C662 281 695 309 695 349C695 375 680 396 658 405L710 479H637L595.5 416V479H532ZM595.5 331V366H607C622 366 631.5 360 631.5 349C631.5 338 622 331 607 331ZM718.5 281H798.5C848.5 281 884.0 309 884.0 349C884.0 375 869.0 396 847.0 405L899.0 479H826.0L782.0 416V479H718.5ZM782.0 331V366H793.5C808.5 366 818.0 360 818.0 349C818.0 338 808.5 331 793.5 331ZM1014 279L1019 279L1133 479L1061 479L1046 452L987 452L972 479L901 479ZM1016.5 375L1033 409L1000 409ZM1147 279L1150 279L1286 366L1286 281L1354 281L1354 483L1348 483L1212 396L1212 479L1147 479ZM1482 279.0C1542.8 279.0 1592 325.3 1592 382.5C1592 439.7 1542.8 486.0 1482 486.0C1421.2 486.0 1372 439.7 1372 382.5C1372 325.3 1421.2 279.0 1482 279.0ZM1482 336.0C1506.0 336.0 1525.5 356.8 1525.5 382.5C1525.5 408.2 1506.0 429.0 1482 429.0C1458.0 429.0 1438.5 408.2 1438.5 382.5C1438.5 356.8 1458.0 336.0 1482 336.0ZM1568 281L1647 281L1704 378L1757 281L1834 281L1711 483L1696 483ZM1877 279L1882 279L2003 483L1929 483L1913 452L1844 452L1827 483L1750 483ZM1877 375L1896 410L1858.5 410Z"/></svg>
+ <nav class="views" id="views" aria-label="Camera">
+  <button data-v="ridge" aria-pressed="true">Wide</button><button data-v="door" aria-pressed="false">Door</button><button data-v="fabric" aria-pressed="false">Fabric</button><button data-v="corner" aria-pressed="false">Corner</button>
+ </nav></header>
+ <section class="name">
+  <nav id="modes" aria-label="Test pages"></nav>
+  <h1 id="nm"></h1>
+  <div class="words"><div id="begin"><p id="say"></p>
+  <ul class="facts" id="facts"></ul></div><div id="end"><p id="say2"></p><ul class="facts" id="facts2"></ul></div></div>
+  <div class="credit">Rebrand concept. <span id="cr"></span><br><span id="stat">Measuring</span></div>
+ </section>
+ <section class="dials">
+  <div class="dial">
+   <div class="n"><span id="wn">22</span><small>km/h wind</small></div>
+   <input type="range" id="w" aria-label="Wind speed in kilometres per hour" min="0" max="60" step="1" value="22">
+   <output id="wt" for="w"></output>
+  </div>
+  <div class="dial">
+   <div class="n"><span id="ln">120</span><small>lumens inside</small></div>
+   <input type="range" id="l" aria-label="Light inside the tent in lumens. Zero returns to daylight" min="0" max="150" step="5" value="120">
+   <div class="kinds" id="kinds" role="group" aria-label="Kind of light"><button data-k="0">Lantern</button><button data-k="1">Torch</button><button data-k="2">String</button></div>
+  </div>
+ </section>
+ <div id="hint" aria-hidden="true"><i></i>Scroll to lift the cover</div>
+</main>
+<div id="track" aria-hidden="true"></div>
+<div id="load" role="status"><b></b><i id="bar"></i></div>
+
+<script>
+{const $=i=>document.getElementById(i),s=SCENE;$('nm').textContent=s.name;$('say').textContent=s.say;$('cr').textContent=s.credit;$('facts').append(...s.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));
+ $('tests').append(...Object.values(TENTS).map(t=>{const a=Object.assign(document.createElement('a'),{href:'#'+t.id+(s.inner?'/inner':s.lift?'/lift':''),textContent:t.name});if(t.id===s.id)a.setAttribute('aria-current','page');return a}));
+ $('modes').append(...['Test 1','Test 2','Test 3'].map((n,i)=>{const a=Object.assign(document.createElement('a'),{href:'#'+s.id+['','/inner','/lift'][i],textContent:n});if(i===(s.lift?2:s.inner?1:0))a.setAttribute('aria-current','page');return a}));
+ if(s.lift){const e=INNERS[s.id];$('say2').textContent=e.say;$('facts2').append(...e.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));$('c').setAttribute('aria-label','3D view of the tent. Scroll to lift the cover off the frame. Drag sideways or use the left and right arrow keys to turn it.')}
+ if(s.inner)document.querySelector('[data-v=fabric]').textContent='Joint';
+ $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_${s.inner?'i':''}${innerWidth>innerHeight?'l':'p'}.webp)`)}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

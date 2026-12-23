@@ -9,7 +9,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone=Math.min(screen.width,screen.height)<700;
 
 /* ---------- loading ---------- */
-const T0=0;let done=0;const TOTAL=S.bytes+(INNER?({l:2528518,m:2400110,c:2314042})[S.dir]:0)+(LIFT?({l:1897306,m:1795486,c:1419614})[S.dir]:0);const tick=n=>{done+=n;$('bar').style.setProperty('--p',Math.min(100,done/TOTAL*100)+'%')};
+const T0=0;let done=0;const TOTAL=S.bytes+(INNER?({l:2528518,m:2400110,c:2314042})[S.dir]:0)+(LIFT?({l:1919038,m:1817930,c:1436690})[S.dir]:0);const tick=n=>{done+=n;$('bar').style.setProperty('--p',Math.min(100,done/TOTAL*100)+'%')};
 async function bytes(u){
   const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);
   if(!r.body){const b=await r.arrayBuffer();tick(b.byteLength);return b}
@@ -219,6 +219,10 @@ async function main(){
     for(let k=0;k<LK;k++){const c=lerp(LC[i*LK+k],LC[(i+1)*LK+k],u)*lk1,o=k*n*3;for(let j=0,q=0;j<n;j++,q+=3){pos[q]+=c*LM[o+j];pos[q+1]+=c*LM[o+n+j];pos[q+2]+=c*LM[o+2*n+j]}}
     const a=i*3,ty=lerp(LT[a+1],LT[a+4],u)+Math.pow(f/LN,4)*2.6,tx=lerp(LT[a],LT[a+3],u),tz=lerp(LT[a+2],LT[a+5],u),e=still?0:sst(30,80,f),sx=e*.055*Math.sin(t*1.15),sz=e*.045*Math.sin(t*.9+1);
     for(let q=0;q<n*3;q+=3){const h=top0-mean[q+1];pos[q]+=tx+sx*h;pos[q+1]+=ty;pos[q+2]+=tz+sz*h}}
+  /* blown inwards, the cover comes to rest on the inner tent and the poles instead of passing through them */
+  const LA=LIFT&&D3.B('lA');let c0=null,n0=null;
+  function rest(){const w=1-sst(8,36,Lf);if(w<=0)return;if(!c0){c0=calm0;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(c0,3));g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals();n0=g.attributes.normal.array;for(let i=0;i<n0.length;i++)n0[i]*=D3.info.sg}
+    for(let j=0,q=0;j<nv;j++,q+=3){const d=(pos[q]-c0[q])*n0[q]+(pos[q+1]-c0[q+1])*n0[q+1]+(pos[q+2]-c0[q+2])*n0[q+2],l=Math.max(0,LA[j]*.00078-.006),x=-d;if(x>l*.6){const s=l*.4+1e-4,y=l*.6+s*(1-Math.exp(-(x-l*.6)/s)),e=(x-y)*w;pos[q]+=e*n0[q];pos[q+1]+=e*n0[q+1];pos[q+2]+=e*n0[q+2]}}}
   function cloth(t,kmh){
     CF.fill(0);const lv=kmh<=LV[0]?0:kmh<=LV[1]?(kmh-LV[0])/(LV[1]-LV[0]):1+(kmh-LV[1])/(LV[2]-LV[1]);const a=Math.min(1,Math.floor(lv)),f=clamp(lv-a,0,S.gustCap||1.05),pw=1+.2*Math.min(1,kmh/20);
     const still_=kmh<LV[0]?kmh/LV[0]:1;
@@ -226,7 +230,7 @@ async function main(){
       for(let k=0;k<K;k++){let c=lerp(coef[o+i*K+k],coef[o+j*K+k],u);if(l===0&&still_<1){c=lerp(calm[k],c,still_)}CF[k]+=c*w*cs*pw}}
     pos.set(mean);const n=nv*3;
     for(let k=0;k<K;k++){const c=CF[k],o=k*n;for(let i=0;i<n;i++)pos[i]+=c*modesF[o+i]}
-    lift(t);
+    if(LIFT)rest(kmh);lift(t);
     nor.fill(0);
     for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ax=pos[a],ay=pos[a+1],az=pos[a+2],ux=pos[b]-ax,uy=pos[b+1]-ay,uz=pos[b+2]-az,vx=pos[c]-ax,vy=pos[c+1]-ay,vz=pos[c+2]-az,x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
       nor[a]+=x;nor[a+1]+=y;nor[a+2]+=z;nor[b]+=x;nor[b+1]+=y;nor[b+2]+=z;nor[c]+=x;nor[c+1]+=y;nor[c+2]+=z}
@@ -445,7 +449,7 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
   if(LIFT){ctl.enableZoom=false;R.domElement.style.touchAction='pan-y';addEventListener('touchstart',e=>{ctl.enableZoom=e.touches.length>1},{capture:true,passive:true});addEventListener('touchend',e=>{if(e.touches.length<2)ctl.enableZoom=false},{capture:true,passive:true})}
   const scr=()=>{const e=document.scrollingElement;return clamp(e.scrollTop/Math.max(1,e.scrollHeight-innerHeight),0,1)};let force=null,ph='';
   function story(dt){if(!LIFT)return;const g=force??scr();sp=still||force!=null?g:sp+(g-sp)*(1-Math.exp(-dt*7));if(Math.abs(g-sp)<2e-5)sp=g;
-    Lf=sst(0,.05,sp)*2+clamp((sp-.03)/.70,0,1)*(LN+2);U.cov.value=sst(14,60,Lf);U.gone.value=1-.72*sst(30,125,Lf);U.push.value=.022*(1-sst(10,46,Lf));U.front.value=sp<.18?9:lerp(1.12,-.10,sst(.18,.90,sp)*.35+.65*clamp((sp-.18)/.72,0,1));U.white.value=sst(.46,.92,sp);
+    Lf=sst(0,.05,sp)*2+clamp((sp-.03)/.70,0,1)*(LN+2);U.cov.value=sst(14,60,Lf);U.gone.value=1-.72*sst(30,125,Lf);U.push.value=.022*(1-sst(10,46,Lf))+.05*(1-sst(0,16,Lf));U.front.value=sp<.18?9:lerp(1.12,-.10,sst(.18,.90,sp)*.35+.65*clamp((sp-.18)/.72,0,1));U.white.value=sst(.46,.92,sp);
     fly.visible=caster.visible=Lf<LN;hw.visible=true;for(const c of hw.children)if(c.userData.fly===undefined)c.userData.fly=!pegs.includes(c)&&c.visible;const v=Lf<LN;for(const c of hw.children)if(c.userData.fly)c.visible=v;
     if(sp>.06&&sp<.94&&now_!=='ridge')go('ridge');rk+=((now_==='ridge')-rk)*(1-Math.exp(-dt*3));if(force!=null)rk=now_==='ridge'?1:0;
     const h=document.documentElement,q=(sp<.05?'a':sp>.95?'c':'b')+(U.front.value<.925?'t':'')+(U.front.value<.33?'n':U.front.value<.80?'m':'')+(sp>.6?'i':'');if(q!==ph){ph=q;h.classList.toggle('at0',q[0]==='a');h.classList.toggle('at1',q[0]==='c');h.classList.toggle('wt',q.includes('t'));h.classList.toggle('wn',q.includes('n'));h.classList.toggle('mid',q.includes('m'));const br=q.includes('i');h.classList.toggle('bare',br);document.querySelector('[data-v=fabric]').textContent=br?'Joint':'Fabric'}
@@ -467,7 +471,7 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
   let lmT=+(Q.get('l')??S.lumens),lm=lmT,kind=+(Q.get('k')||1);const kw=new T.Vector3(kind===0,kind===1,kind===2),lc3=[[1,.70,.40],[.90,.95,1],[1,.58,.24]].map(a=>V(...a)),lk=[1.0,1.15,1.25],tmp=V(0,0,0);
   const lui=()=>{$('l').value=lmT;$('l').style.setProperty('--p',lmT/150*100+'%');$('ln').textContent=lmT;document.querySelectorAll('#kinds button').forEach((b,i)=>b.setAttribute('aria-pressed',i===kind))};
   $('l').addEventListener('input',e=>{lmT=+e.target.value;lui()});$('kinds').addEventListener('click',e=>{const i=e.target.dataset?.k;if(i==null)return;kind=+i;if(lmT<40)lmT=120;lui()});lui();
-  window.claude?.hot?.snapshot?.(()=>({s:S.id,w:target,l:lmT,k:kind}));const h0=window.claude?.hot?.data,hd=h0?.s===S.id?h0:null;if(hd?.w!=null){target=kmh=hd.w;ui()}if(hd?.l!=null){lmT=lm=Math.min(150,hd.l);kind=hd.k|0;lui()}
+  window.claude?.hot?.snapshot?.(()=>({s:S.id,w:target,l:lmT,k:kind}));const h0=window.claude?.hot?.data,hd=h0?.s===S.id?h0:null;if(hd?.w!=null&&!LIFT){target=kmh=hd.w;ui()}if(hd?.l!=null){lmT=lm=Math.min(150,hd.l);kind=hd.k|0;lui()}
 
   /* ---------- frame ---------- */
   let ready=0,avg=16,t=0,ct=3,last=0,fr=0,slow=0,seen=0;const off=snowM.uniforms.off.value,vel=snowM.uniforms.vel.value;

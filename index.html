@@ -30,7 +30,7 @@ window.INNERS={
  'cloud-up':{say:'The frame and inner tent. Tall at the head, low at the feet, nothing it doesn’t need.',facts:['210 × 130 cm floor','100 cm high','One door','10D nylon mesh'],load:'Taking the cover off'}};
 /* #mongar is the pitched tent, #mongar/inner the frame and inner tent, #mongar/lift the scroll from one to the other */
 window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'?'/'+b:'')};
-{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift')document.documentElement.classList.add('t3','at0')}document.documentElement.dataset.s=SCENE.id;
+{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift')SCENE.wind=SCENE.maxWind,document.documentElement.classList.add('t3','at0')}document.documentElement.dataset.s=SCENE.id;
 </script>
 <style>
 /* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */

@@ -10,15 +10,15 @@
 <script>
 /* each tent, the place it is pitched in, and the light there */
 window.TENTS={
- 'river-pro':{id:'river-pro',dir:'l',theme:'alpine',view:'view4.webp',bytes:5562026,yaw:18,sun:[-37,11],sunC:[1,.651,.381],sunE:2.5,dusk:[.36,.19,.165],ex:[1.24,1.75],wind:22,maxWind:60,gusts:[14,34,58],lumens:120,
+ 'river-pro':{id:'river-pro',wAl:1.0,dir:'l',theme:'alpine',view:'view4.webp',bytes:5562026,yaw:18,sun:[-37,11],sunC:[1,.651,.381],sunE:2.5,dusk:[.36,.19,.165],ex:[1.24,1.75],wind:22,maxWind:60,gusts:[14,34,58],lumens:120,
   fly:[.36,.017,.014],TR:[.80,.050,.020],glow:[2.08,.195,.078],tr:[.62,.055,.030],sheen:[.5,.22,.2],hem:[.030,.018,.012],ink:[.020,.004,.004],tub:[.030,.017,.013],web:[.0075,.008,.0103],cord:[[.05,.05,.055],[.55,.52,.45]],
   views:{ridge:[[-2.0,1.02,6.2],[.08,.93,0]],door:[[.55,.72,3.35],[-.05,.50,.5]],fabric:[[-.93,.46,2.21],[-.46,.27,.90]],corner:[[-1.52,.22,1.22],[-1.13,.035,.70]]},
   name:'Cloud River Pro',say:'The four-season one. For exposed ground, wind and settled snow.',facts:['2 people','1.86 kg','3,000 mm fly','115 cm high'],credit:'Terrain: swisstopo',load:'Pitching on the ridge'},
- 'mongar':{id:'mongar',dir:'m',theme:'meadow',view:'view.webp',bytes:5245390,yaw:0,sun:[-1,4.6],sunC:[1,.60,.30],sunE:9.5,dusk:[.21,.125,.125],ex:[.90,1.75],wind:10,maxWind:50,gustCap:1.3,gusts:[11,25,41],lumens:120,
+ 'mongar':{id:'mongar',wAl:.62,dir:'m',theme:'meadow',view:'view.webp',bytes:5245390,yaw:0,sun:[-1,4.6],sunC:[1,.60,.30],sunE:9.5,dusk:[.21,.125,.125],ex:[.90,1.75],wind:10,maxWind:50,gustCap:1.3,gusts:[11,25,41],lumens:120,
   blade:[.105,.175,.036],lupin:[.27,.19,.44],fly:[.50,.86,.004],trim:[.030,.034,.030],hemW:.034,TR:[.86,1.34,.02],glow:[1.5,2.8,.12],tr:[.86,1.62,.012],sheen:[.25,.42,.05],hem:[.026,.029,.026],ink:[.012,.016,.010],tub:[.030,.033,.030],web:[.012,.013,.012],cord:[[.45,.80,.02],[.70,.72,.68]],
   views:{ridge:[[-2.0,1.02,6.2],[.08,.93,0]],door:[[.45,.72,3.45],[-.05,.50,.5]],fabric:[[-1.10,.50,2.45],[-.42,.33,.90]],corner:[[-1.62,.26,1.30],[-1.13,.06,.70]]},
   name:'Mongar',say:'The three-season one. For high meadows, long evenings and a mild breeze.',facts:['2 people','1.82 kg','3,000 mm fly','110 cm high'],credit:'Terrain: swisstopo',load:'Pitching in the meadow'},
- 'cloud-up':{id:'cloud-up',dir:'c',theme:'meadow',view:'view.webp',bytes:4607700,yaw:0,sun:[13,4.64],sunC:[1,.63,.33],sunE:10.5,dusk:[.20,.12,.125],ex:[.68,1.7],wind:40,maxWind:40,gusts:[11,25,41],lumens:150,
+ 'cloud-up':{id:'cloud-up',wAl:.95,dir:'c',theme:'meadow',view:'view.webp',bytes:4607700,yaw:0,sun:[13,4.64],sunC:[1,.63,.33],sunE:10.5,dusk:[.20,.12,.125],ex:[.68,1.7],wind:40,maxWind:40,gusts:[11,25,41],lumens:150,
   blade:[.105,.205,.036],lupin:[.24,.16,.41],fly:[.74,.71,.65],fade:[.80,.36,.11],fadeP:[6,8],trim:[.46,.44,.42],hemW:.007,TR:[1.6,.86,.32],glow:[2.9,1.7,.75],H:[.55,.32,-.15],Dt:[-.62,.30,.75],tr:[.60,.52,.40],sheen:[.4,.38,.34],hem:[.42,.40,.37],ink:[.012,.011,.011],tub:[.88,.33,.012],web:[.42,.40,.38],cord:[[.72,.47,.05],[.72,.47,.05]],
   views:{ridge:[[-3.95,1.10,4.97],[-.20,.90,-.20]],door:[[-3.35,.74,1.75],[-.45,.42,0]],fabric:[[-.55,.50,2.55],[.22,.36,.5]],corner:[[-1.42,.28,1.42],[-.88,.09,.68]]},
   name:'Cloud Up EXT',say:'The light one. For low green hills and miles between camps.',facts:['2 people','0.98 kg','1,500 mm fly','105 cm high'],credit:'Terrain: swisstopo',load:'Pitching in the hills'}
@@ -28,9 +28,13 @@ window.INNERS={
  'river-pro':{say:'The frame and inner tent. Crossed poles and a solid fabric wall that holds warmth.',facts:['210 × 135 cm floor','110 cm high','Two doors','Aluminium poles'],load:'Taking the cover off'},
  'mongar':{say:'The frame and inner tent. One jointed pole set, with mesh walls to let the air through.',facts:['210 × 135 cm floor','105 cm high','Two doors','7001 aluminium poles'],load:'Taking the cover off'},
  'cloud-up':{say:'The frame and inner tent. Tall at the head, low at the feet, nothing it doesn’t need.',facts:['210 × 130 cm floor','100 cm high','One door','10D nylon mesh'],load:'Taking the cover off'}};
-/* #mongar is the pitched tent, #mongar/inner the frame and inner tent, #mongar/lift the scroll from one to the other */
-window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'?'/'+b:'')};
-{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift')SCENE.wind=SCENE.maxWind,document.documentElement.classList.add('t3','at0')}document.documentElement.dataset.s=SCENE.id;
+/* #mongar is the pitched tent, #mongar/inner the frame and inner tent, #mongar/lift the scroll from one to the other, #mongar/layers the scroll that floats all three layers apart */
+window.LAYERS={
+ 'river-pro':[['Cover','3,000 mm waterproof'],['Inner tent and frame','Breathable fabric walls'],['Groundsheet','Included']],
+ 'mongar':[['Cover','3,000 mm waterproof'],['Inner tent and frame','Mesh walls, two doors'],['Groundsheet','Included']],
+ 'cloud-up':[['Cover','10D nylon'],['Inner tent and frame','Mesh walls, one door'],['Groundsheet','5,000 mm waterproof, 220 g']]};
+window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'||b==='layers'?'/'+b:'')};
+{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift',layers:b==='layers'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift'||b==='layers')SCENE.wind=SCENE.maxWind,document.documentElement.classList.add('t3','at0');if(b==='layers')document.documentElement.classList.add('t4')}document.documentElement.dataset.s=SCENE.id;
 </script>
 <style>
 /* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */
@@ -45,7 +49,7 @@ canvas:active{cursor:grabbing}
 </style>
 <style>
 /* Test 3: the page scrolls, the picture stays */
-#track,#hint,#end{display:none}
+#track,#hint,#end,#tags{display:none}
 .t3,.t3 body{height:auto;overflow:visible}.t3{overflow-y:auto;overflow-x:hidden;background:#fff;scrollbar-width:none}.t3::-webkit-scrollbar{display:none}
 .t3 #track{display:block;height:620vh;pointer-events:none}
 .t3 .ui{background:none!important}
@@ -66,7 +70,12 @@ canvas:active{cursor:grabbing}
 .t3:not(.at0) #hint{opacity:0}
 #hint i{width:2px;height:34px;background:linear-gradient(currentColor,currentColor) 0 0/100% 40% no-repeat rgba(246,245,241,.35);animation:dn 1.9s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes dn{0%{background-position:0 -70%}70%,100%{background-position:0 170%}}
-@media(max-width:700px){.t3 #hint{grid-row:3;grid-column:1;justify-self:start}.t3 .name{grid-row:2}.t3.at1 #hint{display:none}}
+@media(max-width:900px){.t3 #hint{grid-row:3;grid-column:1;justify-self:start}.t3 .name{grid-row:2}.t3.at1 #hint{display:none}}
+/* Test 4: a name beside each floating layer */
+.t4 #tags{display:block;position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;color:#17181a;overflow:hidden}
+#tags>*{position:absolute;left:0;top:0;padding-left:52px;white-space:nowrap;line-height:1.35}#tags>*::before{content:"";position:absolute;left:0;top:11px;width:40px;height:1px;background:currentColor;opacity:.45}
+#tags b{display:block;font-weight:500;font-size:16px}#tags span{display:block;font-size:14px;opacity:.68}#tags i{font-style:normal}
+@media(max-aspect-ratio:1/1){#tags>*{padding:0;text-align:right}#tags>*::before{display:none}#tags b{font-size:14px}#tags span,#tags i{display:none}}
 </style>
 </head>
 <body>
@@ -104,7 +113,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #load b{font-weight:500;font-size:28px;letter-spacing:-.03em}
 #load i{display:block;width:180px;height:2px;background:linear-gradient(to right,var(--ink) var(--p,0%),rgba(246,245,241,.3) var(--p,0%))}
 #load{background:var(--poster,var(--bg)) center/cover;place-content:end center;padding:0}#load b{position:absolute;clip-path:inset(50%)}#load.bad b{position:static;clip-path:none;padding:0 24px 24px;font-size:20px}#load i{width:100vw;height:3px}
-@media(max-width:700px){
+@media(max-width:900px){
  .ui{grid-template:auto 1fr auto/minmax(0,1fr)}
  .top{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.logo{order:-1;width:min(58vw,240px);margin:4px 0 10px}.views{justify-self:center;margin:-8px 0 0}
  .name{grid-row:2;align-self:end}.name p{display:none}.facts{margin-top:10px;gap:2px 16px;font-size:14px}
@@ -139,14 +148,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
  </section>
  <div id="hint" aria-hidden="true"><i></i>Scroll to lift the cover</div>
 </main>
+<div id="tags"></div>
 <div id="track" aria-hidden="true"></div>
 <div id="load" role="status"><b></b><i id="bar"></i></div>
 
 <script>
 {const $=i=>document.getElementById(i),s=SCENE;$('nm').textContent=s.name;$('say').textContent=s.say;$('cr').textContent=s.credit;$('facts').append(...s.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));
- $('tests').append(...Object.values(TENTS).map(t=>{const a=Object.assign(document.createElement('a'),{href:'#'+t.id+(s.inner?'/inner':s.lift?'/lift':''),textContent:t.name});if(t.id===s.id)a.setAttribute('aria-current','page');return a}));
- $('modes').append(...['Test 1','Test 2','Test 3'].map((n,i)=>{const a=Object.assign(document.createElement('a'),{href:'#'+s.id+['','/inner','/lift'][i],textContent:n});if(i===(s.lift?2:s.inner?1:0))a.setAttribute('aria-current','page');return a}));
- if(s.lift){const e=INNERS[s.id];$('say2').textContent=e.say;$('facts2').append(...e.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));$('c').setAttribute('aria-label','3D view of the tent. Scroll to lift the cover off the frame. Drag sideways or use the left and right arrow keys to turn it.')}
+ $('tests').append(...Object.values(TENTS).map(t=>{const a=Object.assign(document.createElement('a'),{href:'#'+t.id+(s.inner?'/inner':s.lift?'/lift':s.layers?'/layers':''),textContent:t.name});if(t.id===s.id)a.setAttribute('aria-current','page');return a}));
+ $('modes').append(...['Test 1','Test 2','Test 3','Test 4'].map((n,i)=>{const a=Object.assign(document.createElement('a'),{href:'#'+s.id+['','/inner','/lift','/layers'][i],textContent:n});if(i===(s.layers?3:s.lift?2:s.inner?1:0))a.setAttribute('aria-current','page');return a}));
+ if(s.layers){$('hint').lastChild.textContent='Scroll to separate the layers';$('tags').append(...LAYERS[s.id].map(([a,b])=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('b'),{innerHTML:a.replace(' and frame','<i> and frame</i>')}),Object.assign(document.createElement('span'),{textContent:b}));return d}))}
+ if(s.lift||s.layers){const e=INNERS[s.id];$('say2').textContent=s.layers?'Three layers, all in the box: cover, inner tent on its frame, and a groundsheet.':e.say;$('facts2').append(...e.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));$('c').setAttribute('aria-label','3D view of the tent. Scroll to '+(s.layers?'separate its layers':'lift the cover off the frame')+'. Drag sideways or use the left and right arrow keys to turn it.')}
  if(s.inner)document.querySelector('[data-v=fabric]').textContent='Joint';
  $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_${s.inner?'i':''}${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>

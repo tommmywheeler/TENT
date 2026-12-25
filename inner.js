@@ -26,7 +26,7 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
       #endif
       `;
   /* ---- cloth ---- */
-  if(info.b.clothP){const g=geo('cloth',[['position','P',3],['normal','N',4,1],['uv','U',2],['aS','S',4],['aA','A',2,1],['aM','M',1]]);calm(g,.85);
+  if(info.b.clothP){const g=geo('cloth',[['position','P',3],['normal','N',4,1],['uv','U',2],['aS','S',4],['aA','A',2,1],['aM','M',1]]);if(!info.calm)calm(g,.85);
     const ms=info.matNames.map(n=>info.mats[n]||{color:[.5,.5,.5],trans:[.2,.2,.2],rough:.6,rip:0,pucker:1,sheen:0});
     const arr=(k,d)=>ms.map(m=>m[k]??d),sel=(ty,vals,f)=>`${ty} r=${f(vals[0])};${vals.slice(1).map((v,i)=>`if(m>${i+.5})r=${f(v)};`).join('')}return r;`,fl=x=>(+x).toFixed(4);
     const m=patch(new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.6}),{solid:true,
@@ -48,7 +48,7 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
     const m=patch(new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.75}),{solid:true,vp:'attribute vec3 aC;attribute float aK,aA;varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;',v:'vC=aC*aC;vK=aK;vA=aA;vU=uv;vW=position;',
       fp:`varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;uniform vec3 sunD,sunC;${NOISE}${LAMP}float zH,zM;const vec3 TEETH=${v3(info.teeth||[.035,.032,.032])},STITCH=${v3(info.stitch||[.30,.30,.31])};`,
       color:`{float k=floor(vK+.5),u=vU.x,s=vU.y;vec3 c=vC;float f=fwidth(s/.0011);float w=1.-smoothstep(.25,.7,f);c*=1.+w*.28*(sin(s/.0011*6.283)*(sin(u*70.)*.5+.5)-.25);zH=w*.00012*sin(s/.0011*6.283);zM=0.;
-        float sv=1.-smoothstep(.0012,.0045,fwidth(s));float row=1.-smoothstep(.03,.05,abs(abs(u)-(k==2.?.80:.62)));float dash=smoothstep(.30,.36,fract(s/.0032))*smoothstep(1.,.92,fract(s/.0032));c=mix(c,STITCH,row*dash*sv*.9);zH-=row*.0004*(1.-dash*.6)*sv;
+        float sv=(1.-smoothstep(.0012,.0045,fwidth(s)))*(1.-smoothstep(.22,.60,fwidth(u)));float row=1.-smoothstep(.03,.05,abs(abs(u)-(k==2.?.80:.62)));float dash=smoothstep(.30,.36,fract(s/.0032))*smoothstep(1.,.92,fract(s/.0032));c=mix(c,STITCH,row*dash*sv*.9);zH-=row*.0004*(1.-dash*.6)*sv;
         if(k==2.){float t=1.-smoothstep(.20,.24,abs(u));float p=s/.0019+(u>0.?.5:0.);float fz=fwidth(s/.0019);float tz=mix(.55,smoothstep(.12,.34,abs(fract(p)-.5)),1.-smoothstep(.3,.8,fz));c=mix(c,TEETH*(.55+.9*tz),t);zH+=t*tz*.0007*(1.-smoothstep(.3,.8,fz));zM=t;c*=1.-.45*(smoothstep(.20,.25,abs(u))*(1.-smoothstep(.25,.36,abs(u))));}
         diffuseColor.rgb=c;}`,rough:'roughnessFactor=mix(.82,.38,zM);',normal:'normal=bump(normal,zH);',
       emis:`{vec3 nB=inverseTransformDirection(normal,viewMatrix);vec2 e=lampAt(vW,nB);totalEmissiveRadiance+=lampC*diffuseColor.rgb*(e.x*.55+e.y*.12)*5.;totalEmissiveRadiance+=diffuseColor.rgb*sunC*max(0.,dot(-nB,sunD))*.05;}`,
@@ -58,7 +58,7 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
   {const g=geo('h',[['position','P',3],['normal','N',4,1],['uv','U',2],['aC','C',3,1],['aK','K',1],['aA','A',1,1]]);
     /* make every triangle face the way its shading does */
     {const p=g.attributes.position.array,n=g.attributes.normal.array,x=g.index.array;for(let i=0;i<x.length;i+=3){const a=x[i]*3,b=x[i+1]*3,c=x[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],q=x[i]*4;if((uy*vz-uz*vy)*n[q]+(uz*vx-ux*vz)*n[q+1]+(ux*vy-uy*vx)*n[q+2]<0){const t=x[i+1];x[i+1]=x[i+2];x[i+2]=t}}}
-    const m=patch(new T.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:0}),{solid:true,vp:'attribute vec3 aC;attribute float aK,aA;varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;',v:'vC=aC*aC;vK=aK;vA=aA;vU=uv;vW=position;',
+    const m=patch(new T.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:0}),{solid:true,...(window.SCENE.style==='build'?{build:'if(wq.y>(abs(vK-1.)<.5?pol:bld))discard;'}:{}),vp:'attribute vec3 aC;attribute float aK,aA;varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;',v:'vC=aC*aC;vK=aK;vA=aA;vU=uv;vW=position;',
       fp:`varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;uniform vec3 sunD,sunC;${NOISE}${LAMP}float hH;`,
       color:`{float k=floor(vK+.5);vec3 c=vC;hH=0.;
         if(k==2.){float f=fwidth(vU.y/.0016),w=1.-smoothstep(.25,.7,f);float a=sin(vU.y/.0016*6.283+floor(vU.x/.0011)*3.1416),b=sin(vU.x/.0011*6.283);c*=1.+w*.30*(a*.7+b*.3);hH=w*.00016*a;}

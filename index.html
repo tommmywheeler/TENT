@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Terranova tents in their weather</title>
-<meta name="claude:search" content="Interactive 3D tent viewer for a Terranova rebrand concept: three real tents, each pitched in the place it suits. A red four-season tent on a snowy alpine ridge, a neon green three-season tent in a high meadow facing the Matterhorn, and a light backpacking tent in soft green hills. Drag to turn 360 degrees, zoom, raise the wind, and light the tent from inside. Product configurator, buying guide, weather simulation.">
+<meta name="claude:search" content="Interactive 3D tent viewer for a Terranova rebrand concept: a red four-season tent on a snowy ridge, a neon green tent in a high meadow facing the Matterhorn, and a light backpacking tent in soft hills. Drag to turn it, raise the wind, light it from inside. Nine versions: some scroll to lift the cover, separate the layers, pitch the tent, change the weather, turn a drawing real, cut it open or tour the details. Product configurator, buying guide, scrollytelling.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
@@ -33,8 +33,22 @@ window.LAYERS={
  'river-pro':[['Cover','3,000 mm waterproof'],['Inner tent and frame','Breathable fabric walls'],['Groundsheet','Included']],
  'mongar':[['Cover','3,000 mm waterproof'],['Inner tent and frame','Mesh walls, two doors'],['Groundsheet','Included']],
  'cloud-up':[['Cover','10D nylon'],['Inner tent and frame','Mesh walls, one door'],['Groundsheet','5,000 mm waterproof, 220 g']]};
-window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'||b==='layers'?'/'+b:'')};
-{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift',layers:b==='layers'};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(b==='lift'||b==='layers')SCENE.wind=SCENE.maxWind,document.documentElement.classList.add('t3','at0');if(b==='layers')document.documentElement.classList.add('t4')}document.documentElement.dataset.s=SCENE.id;
+/* five more ways to tell it while scrolling: how it starts, and what it says from .. to */
+window.STYLES={
+ build:{hint:'Scroll to pitch it',end:false,caps:t=>[[-.1,.17,'Poles first',INNERS[t.id].facts[3]+'.'],[.18,.40,'Then the inner tent','It hangs from the frame.'],[.46,.68,'Find your spot',''],[.72,.93,'The cover goes over',t.facts[2].replace(' fly','')+' waterproof.']]},
+ weather:{hint:'Scroll to change the weather',caps:t=>[[.05,.24,'A breeze'],[.26,.50,'A gale'],[.60,.71,'Dusk'],[.72,.89,'Lights on'],[.91,1.2,'Goodnight']]},
+ drawing:{hint:'Scroll to make it real',white:1,caps:t=>[[-.1,.20,'On paper',''],[.24,.56,'Into fabric',''],[.62,.93,'Out into the world','']]},
+ slice:{hint:'Scroll to cut it open',caps:t=>[[.16,.60,'Two walls','The cover stops the weather. The gap lets air move.'],[.70,.93,'Inside','']]},
+ tour:{hint:'Scroll to look closer',caps:t=>[[.13,.29,'The cover',t.facts[2].replace(' fly','')+' waterproof.'],[.32,.45,'The corner','Buckled to the frame, pegged to the ground.'],[.51,.68,'The door',t.id==='cloud-up'?'Just the one, at the tall end.':'Two of them, so nobody climbs over anybody.'],[.71,.87,t.id==='cloud-up'?'The mesh':'The frame',INNERS[t.id].facts[3]+'.']]}};
+window.pick=()=>{const[a,b]=location.hash.slice(1).split('/');return(TENTS[a]?a:'river-pro')+(b==='inner'||b==='lift'||b==='layers'||STYLES[b]?'/'+b:'')};
+{const[a,b]=pick().split('/');window.SCENE={...TENTS[a],inner:b==='inner',lift:b==='lift',layers:b==='layers',style:STYLES[b]?b:''};if(b==='inner')Object.assign(SCENE,INNERS[a]);if(STYLES[b]){if(b==='slice'||b==='tour')SCENE.lumens=0;if(b==='weather')SCENE.lumens=0,SCENE.wind=6;document.documentElement.classList.add('s-'+b,...(b==='build'||b==='drawing'?['wt','wn']:[]))}if(b==='build')SCENE.wind=SCENE.maxWind;if(b==='lift'||b==='layers'||STYLES[b])(STYLES[b]||(SCENE.wind=SCENE.maxWind)),document.documentElement.classList.add('t3','at0');if(b==='layers')document.documentElement.classList.add('t4')}document.documentElement.dataset.s=SCENE.id;
+window.LIVE=['start','lean','images','models','maths','skip','order','grass'];window.FAST=(location.hash.split('/o-')[1]??LIVE.join('-')).split('-').filter(Boolean);
+/* quick start: a trimmed copy of the 3D engine from the same place, and every file asked for before the engine has even arrived */
+{const q=FAST.includes('start'),m=document.createElement('script'),b='https://cdn.jsdelivr.net/npm/three@0.170.0/';m.type='importmap';m.textContent=JSON.stringify({imports:q?{three:'./engine.js','three/addons/controls/OrbitControls.js':'./engine.js'}:{three:b+'build/three.module.min.js','three/addons/':b+'examples/jsm/'}});document.head.append(m);
+ if(q){const S=SCENE,D=S.dir+'/',M=S.theme==='meadow',I=S.inner||S.lift||S.layers||S.style,X=S.layers,L=S.lift||S.style,film=S.lift||S.style==='build',x=FAST.includes('models')?'x':'',im=FAST.includes('images');
+  const l=['l/crumple','l/slab_n',...(M&&FAST.includes('lean')?[]:['l/speck','l/rA_n','l/rB_n','l/rC_n','l/rD_n']),...(M?['l/turf_d']:['l/soil_n','l/snow_n','l/soil_d']),'l/slab_d','l/rA_d','l/rB_d','l/rC_d','l/rD_d',D+'gN',D+(I?'gMi':'gM'),D+'glow',D+'warm',D+'env',D+S.view.split('.')[0]+(im?'s':''),...(L||X?[D+'gM',D+(X?'floor4':'floor')]:[])].map(f=>f+'.webp');
+  l.unshift(D+x+'scene.json',...(I?[D+x+'inner.json']:[]),...(L||X?[D+x+(film?'lift':'rest')+'.json']:[]),...(X?[D+x+'sheet.json']:[]));window.PRE=Object.fromEntries(l.map(f=>[f,fetch(f)]));
+  for(const f of['engine.js','app.js',...(I?['inner.js']:[])]){const k=document.createElement('link');k.rel='modulepreload';k.href=f;document.head.append(k)}}}
 </script>
 <style>
 /* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */
@@ -75,6 +89,19 @@ canvas:active{cursor:grabbing}
 .t4 #tags{display:block;position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;color:#17181a;overflow:hidden}
 #tags>*{position:absolute;left:0;top:0;padding-left:52px;white-space:nowrap;line-height:1.35}#tags>*::before{content:"";position:absolute;left:0;top:11px;width:40px;height:1px;background:currentColor;opacity:.45}
 #tags b{display:block;font-weight:500;font-size:16px}#tags span{display:block;font-size:14px;opacity:.68}#tags i{font-style:normal}
+/* Tests 5 to 9: one short line at a time, where the eye already is */
+#caps,#dims{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden}[class*=s-] #caps,.s-drawing #dims{display:block}
+#caps>*{position:absolute;left:clamp(16px,2.6vw,36px);top:24%;opacity:0;visibility:hidden;max-width:min(30ch,80vw)}
+#caps b{display:block;font-weight:500;font-size:clamp(34px,5.2vw,76px);line-height:1;letter-spacing:-.035em}#caps span{display:block;font-size:17px;margin-top:12px}
+[class*=s-] #caps{color:#f6f5f1;transition:color .5s;text-shadow:0 0 22px rgba(12,14,18,.55),0 1px 3px rgba(12,14,18,.35)}.t3.wt #caps{color:#17181a;text-shadow:none}
+@media(max-width:900px){#caps>*{top:max(118px,14%)}#caps b{font-size:31px}#caps span{font-size:16px;margin-top:8px}}
+.s-weather .dials{display:grid;pointer-events:none}.s-weather .dials input,.s-weather .dials output,.s-weather .kinds{display:none}.s-weather .dials{grid-template-columns:auto auto;justify-content:end;width:auto}.s-weather:not(.at0) #hint{display:none}.s-weather.at0 .dials{display:none}.s-weather.close .dials{display:none}
+#dims{color:#17181a}#dims>*{position:absolute;left:0;top:0;height:0;border-top:1px solid currentColor;transform-origin:0 0}#dims>*::before,#dims>*::after{content:"";position:absolute;left:0;top:-7px;height:13px;width:1px;background:currentColor}#dims>*::after{left:auto;right:0}
+#dims span{position:absolute;left:50%;top:0;background:#fff;padding:1px 6px;font-size:14px;white-space:nowrap}
+.s-tour:not(.at0):not(.at1) .words,.s-tour:not(.at0):not(.at1) .credit{opacity:0}
+.s-build #load,.s-drawing #load{--bg:#fff}.s-build #load i,.s-drawing #load i{background:linear-gradient(to right,#17181a var(--p,0%),#ddd var(--p,0%))}
+.s-drawing.at0 .views,.s-drawing.at1 .views,.s-tour .views,.s-weather .views,.s-build.at0 .views{opacity:0;visibility:hidden}
+@media(max-width:900px){.s-weather .dials{justify-content:start}#modes{gap:2px 10px}}
 @media(max-aspect-ratio:1/1){#tags>*{padding:0;text-align:right}#tags>*::before{display:none}#tags b{font-size:14px}#tags span,#tags i{display:none}}
 </style>
 </head>
@@ -87,7 +114,7 @@ html:not([data-s=river-pro]) .ui{background:radial-gradient(90% 60% at 0 100%,rg
 .ui>*{pointer-events:none}.ui a{pointer-events:auto}.ui button,.ui input,.ui label{pointer-events:auto}
 .top{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px}
 .logo{display:block;width:clamp(180px,18vw,270px);height:auto}
-#modes{display:flex;gap:18px;pointer-events:auto;font-size:15px;margin-bottom:6px}#modes a{color:rgba(246,245,241,.8);text-decoration:none;padding:12px 0;min-height:44px}#modes a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}#modes a:hover{color:var(--ink)}
+#modes{display:flex;gap:6px 14px;flex-wrap:nowrap;align-items:baseline;pointer-events:auto;font-size:15px;margin-bottom:6px}#modes a{color:rgba(246,245,241,.8);text-decoration:none;padding:12px 0;min-height:44px}#modes a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}#modes a:hover{color:var(--ink)}
 #tests{display:flex;gap:18px;pointer-events:auto;font-size:15px;font-weight:500;letter-spacing:0}#tests a{color:rgba(246,245,241,.8);text-decoration:none;padding:12px 0;margin:-12px 0}#tests a[aria-current],#tests a:hover{color:var(--ink)}#tests a[aria-current]{text-decoration:underline;text-underline-offset:5px}
 #stat{font-variant-numeric:tabular-nums}
 .credit{font-size:13px;margin-top:8px;color:var(--dim)}
@@ -148,20 +175,21 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
  </section>
  <div id="hint" aria-hidden="true"><i></i>Scroll to lift the cover</div>
 </main>
-<div id="tags"></div>
+<div id="tags"></div><div id="caps" aria-live="off"></div><div id="dims" aria-hidden="true"></div>
 <div id="track" aria-hidden="true"></div>
 <div id="load" role="status"><b></b><i id="bar"></i></div>
 
 <script>
 {const $=i=>document.getElementById(i),s=SCENE;$('nm').textContent=s.name;$('say').textContent=s.say;$('cr').textContent=s.credit;$('facts').append(...s.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));
- $('tests').append(...Object.values(TENTS).map(t=>{const a=Object.assign(document.createElement('a'),{href:'#'+t.id+(s.inner?'/inner':s.lift?'/lift':s.layers?'/layers':''),textContent:t.name});if(t.id===s.id)a.setAttribute('aria-current','page');return a}));
- $('modes').append(...['Test 1','Test 2','Test 3','Test 4'].map((n,i)=>{const a=Object.assign(document.createElement('a'),{href:'#'+s.id+['','/inner','/lift','/layers'][i],textContent:n});if(i===(s.layers?3:s.lift?2:s.inner?1:0))a.setAttribute('aria-current','page');return a}));
+ $('tests').append(...Object.values(TENTS).map(t=>{const a=Object.assign(document.createElement('a'),{href:'#'+t.id+(s.style?'/'+s.style:s.inner?'/inner':s.lift?'/lift':s.layers?'/layers':''),textContent:t.name});if(t.id===s.id)a.setAttribute('aria-current','page');return a}));
+ $('modes').append(Object.assign(document.createElement('span'),{textContent:'Test'}),...['','inner','lift','layers',...Object.keys(STYLES)].map((b,i,A)=>{const a=Object.assign(document.createElement('a'),{href:'#'+s.id+(b&&'/'+b),textContent:i+1});a.setAttribute('aria-label','Test '+(i+1));if(b===(s.style||(s.layers?'layers':s.lift?'lift':s.inner?'inner':'')))a.setAttribute('aria-current','page');return a}));
  if(s.layers){$('hint').lastChild.textContent='Scroll to separate the layers';$('tags').append(...LAYERS[s.id].map(([a,b])=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('b'),{innerHTML:a.replace(' and frame','<i> and frame</i>')}),Object.assign(document.createElement('span'),{textContent:b}));return d}))}
- if(s.lift||s.layers){const e=INNERS[s.id];$('say2').textContent=s.layers?'Three layers, all in the box: cover, inner tent on its frame, and a groundsheet.':e.say;$('facts2').append(...e.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));$('c').setAttribute('aria-label','3D view of the tent. Scroll to '+(s.layers?'separate its layers':'lift the cover off the frame')+'. Drag sideways or use the left and right arrow keys to turn it.')}
+ if(s.style){const y=STYLES[s.style];$('hint').lastChild.textContent=y.hint;$('caps').append(...y.caps(s).map(([a,b,h,p])=>{const d=document.createElement('div');d.dataset.r=a+' '+b;d.append(Object.assign(document.createElement('b'),{textContent:h}),Object.assign(document.createElement('span'),{textContent:p||''}));return d}));
+  if(s.style==='drawing')$('dims').append(...[INNERS[s.id].facts[0].split('×')[0].trim()+' cm',s.facts[3].replace(' high','')].map(x=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('span'),{textContent:x}));return d}))}
+ if(s.lift||s.layers||s.style){const e=INNERS[s.id];$('say2').textContent=s.layers?'Three layers, all in the box: cover, inner tent on its frame, and a groundsheet.':e.say;$('facts2').append(...e.facts.map(f=>Object.assign(document.createElement('li'),{textContent:f})));$('c').setAttribute('aria-label','3D view of the tent. Scroll to '+(s.layers?'separate its layers':s.style?STYLES[s.style].hint.slice(10):'lift the cover off the frame')+'. Drag sideways or use the left and right arrow keys to turn it.')}
  if(s.inner)document.querySelector('[data-v=fabric]').textContent='Joint';
- $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_${s.inner?'i':''}${innerWidth>innerHeight?'l':'p'}.webp)`)}
+ $('load').querySelector('b').textContent=s.load;if(!STYLES[s.style]?.white&&s.style!=='build')$('load').style.setProperty('--poster',`url(${s.dir}/poster_${s.inner?'i':''}${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

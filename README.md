@@ -5,7 +5,7 @@ A real-time 3D viewer for a tent rebrand concept. Three tents, each pitched in a
 - **Test 1**: the pitched tent, with wind and lamp controls
 - **Test 2**: the pole frame and inner tent on their own
 - **Test 3**: scroll to lift the cover off the frame while the landscape fades to white
-- **Test 4**: scroll to float the cover, inner tent and groundsheet apart, with each layer labelled
+- **Test 4**: scroll to turn the lamp up from nothing to 150 lumens, then float the cover, inner tent and groundsheet apart, with each layer labelled
 - **Test 5**: scroll to pitch it: poles, inner tent, landscape, then the cover
 - **Test 6**: scroll through the weather, from a breeze to a gale to lights on at night
 - **Test 7**: scroll to turn a line drawing into the real tent

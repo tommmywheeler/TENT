@@ -498,6 +498,7 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
   /* G is how far down the page we are; sp drives the shared fade, which some styles run backwards */
   function story(dt){if(!LIFT)return;const g=force??scr();
     if(ST){G=still||force!=null?g:G+(g-G)*(1-Math.exp(-dt*7));if(Math.abs(g-G)<2e-5)G=g;sp=ST==='build'?1-clamp((G-.38)/.60,0,1):ST==='drawing'?1-clamp((G-.60)/.38,0,1):0}
+    else if(XP){G=still||force!=null?g:G+(g-G)*(1-Math.exp(-dt*7));if(Math.abs(g-G)<2e-5)G=g;const LP=.20;sp=clamp((G-LP)/(1-LP),0,1);lm=lmT=150*clamp((G-.008)/(LP-.018),0,1)}
     else{sp=still||force!=null?g:sp+(g-sp)*(1-Math.exp(-dt*7));if(Math.abs(g-sp)<2e-5)sp=g;G=sp}
     Lf=sst(0,.05,sp)*2+clamp((sp-.03)/.70,0,1)*(LN+2);U.cov.value=sst(14,60,Lf);U.gone.value=1-.72*sst(30,125,Lf);U.push.value=.022*(1-sst(10,46,Lf))+.05*(1-sst(0,16,Lf));U.front.value=sp<.18?9:lerp(1.12,-.10,sst(.18,.90,sp)*.35+.65*clamp((sp-.18)/.72,0,1));U.white.value=sst(.46,.92,sp);
     if(ST){const n=capt.length;capt.forEach((c,i)=>{const[a,b]=c.dataset.r.split(' ').map(Number),o=sst(a,a+.035,G)*(1-sst(b-.035,b,G));c.style.opacity=o;c.style.visibility=o>.01?'visible':'hidden'});

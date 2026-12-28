@@ -634,8 +634,8 @@ async function main() {
   {
     const g = lc.getContext("2d");
     g.fillStyle = "#000", g.fillRect(0, 0, 1024, 256), g.fillStyle = "#fff";
-    const k = 1e3 / 2197;
-    g.setTransform(k, 0, 0, k, 512 - 1292.5 * k, 128 - 448 * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd");
+    const [vx, vy, vw, vh] = $("mark").closest("svg").getAttribute("viewBox").split(" ").map(Number), k = 1e3 / vw;
+    g.setTransform(k, 0, 0, k, 512 - (vx + vw / 2) * k, 128 - (vy + vh / 2) * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd");
   }
   const lt = new T.CanvasTexture(lc);
   lt.anisotropy = 8, PART = 1;

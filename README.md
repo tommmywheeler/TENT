@@ -19,7 +19,7 @@ Earlier versions (Tests 1 to 9) are in this repo's history, up to 28 December 20
 ## Files
 
 - `index.html`: page, text and per-tent settings
-- `app.js`: scene, lighting, cloth, camera and the scroll stories
+- `app-….js`: scene, lighting, cloth, camera and the scroll stories
 - `engine.js`: three.js 0.170 (MIT), trimmed to the parts used here
 - `inner.js`: frame, inner tent and groundsheet
 - `l/`, `m/`, `c/`: models, textures and backgrounds for Cloud River Pro, Mongar and Cloud Up EXT. `l/` also holds textures shared by all three

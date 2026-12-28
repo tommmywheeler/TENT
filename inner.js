@@ -19,7 +19,7 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
   float hsh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   vec3 bump(vec3 n,float h){vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,n),r2=cross(n,a);float det=dot(a,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 o=abs(det)*n+g;float l=dot(o,o);return l>1e-24?o*inversesqrt(l):n;}`;
   const lx={bulbs:{value:lamps.bulbs.map(b=>new T.Vector3(...b))},sunD:{value:SUN},sunC:{value:env.sunC}};
-  const SWAY=`{float w=smoothstep(0.,.34,min(aS.x,aS.z));transformed+=objectNormal*w*(.0015+.016*wind)*(sin(time*(2.1+wind*5.)+position.x*5.+position.y*3.)*.6+sin(time*(3.7+wind*8.)-position.z*7.+position.x*3.)*.4);}`;
+  const SWAY=`{float w=smoothstep(0.,.34,min(aS.x,aS.z));transformed+=objectNormal*w*(.0015*min(1.,wind*20.)+.016*wind)*(sin(time*(2.1+wind*5.)+position.x*5.+position.y*3.)*.6+sin(time*(3.7+wind*8.)-position.z*7.+position.x*3.)*.4);}`;
   const BACK=`vec3 nB=inverseTransformDirection(normal,viewMatrix);vec3 bk=vec3(0.);
       #ifdef ENVMAP_TYPE_CUBE_UV
       bk=textureCubeUV(envMap,-nB,1.).rgb*envT;

@@ -244,11 +244,11 @@ async function main(){
   /* the simulated lift, picked by scroll: how far every point has moved from where it was pitched */
   /* exploded view: the cover rises whole, ridge first, hem a moment behind; a slow float once it is up */
   let gapC=0,gapI=0;const rise=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*x*(x*(6*x-15)+10)};
-  function part(t){const a=rise(.04,.66,sp),b=rise(.04,.66,sp-.030),f=still?0:sst(.45,.8,sp),y=f*.012*Math.sin(t*.8),sx=f*.012*Math.sin(t*.7),sz=f*.012*Math.sin(t*.55+1);
+  function part(t){const a=rise(.04,.66,sp),b=rise(.04,.66,sp-.030),f=still?0:hold*sst(.45,.8,sp),y=f*.012*Math.sin(t*.8),sx=f*.012*Math.sin(t*.7),sz=f*.012*Math.sin(t*.55+1);
     for(let q=0;q<nv*3;q+=3){const h=top0-mean[q+1];pos[q]+=sx*h;pos[q+1]+=YC*lerp(a,b,Math.min(1,h/top0))+y+gapC;pos[q+2]+=sz*h}}
   function lift(t){if(XP)return part(t);if(!FILM||Lf<=0)return;const n=nv,f=Math.min(Lf,LN-1.001),i=Math.floor(f),u=f-i;
     for(let k=0;k<LK;k++){const c=lerp(LC[i*LK+k],LC[(i+1)*LK+k],u)*lk1,o=k*n*3;if(LMw){WA.e.add3(WA.pos.p,LMw.p+o*4,c,n);continue}for(let j=0,q=0;j<n;j++,q+=3){pos[q]+=c*LM[o+j];pos[q+1]+=c*LM[o+n+j];pos[q+2]+=c*LM[o+2*n+j]}}
-    const a=i*3,ty=lerp(LT[a+1],LT[a+4],u)+Math.pow(f/LN,4)*2.6,tx=lerp(LT[a],LT[a+3],u),tz=lerp(LT[a+2],LT[a+5],u),e=still?0:sst(30,80,f),sx=e*.055*Math.sin(t*1.15),sz=e*.045*Math.sin(t*.9+1);
+    const a=i*3,ty=lerp(LT[a+1],LT[a+4],u)+Math.pow(f/LN,4)*2.6,tx=lerp(LT[a],LT[a+3],u),tz=lerp(LT[a+2],LT[a+5],u),e=still?0:hold*sst(30,80,f),sx=e*.055*Math.sin(t*1.15),sz=e*.045*Math.sin(t*.9+1);
     for(let q=0;q<n*3;q+=3){const h=top0-mean[q+1];pos[q]+=tx+sx*h;pos[q+1]+=ty;pos[q+2]+=tz+sz*h}}
   /* blown inwards, the cover comes to rest on the inner tent and the poles instead of passing through them */
   const LA=LIFT&&D3.B('lA');let c0=null,n0=null;
@@ -494,18 +494,19 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
   /* scroll drives the story; sideways drags still turn the tent, two fingers still zoom */
   if(LIFT){ctl.enableZoom=false;R.domElement.style.touchAction='pan-y';addEventListener('touchstart',e=>{ctl.enableZoom=e.touches.length>1},{capture:true,passive:true});addEventListener('touchend',e=>{if(e.touches.length<2)ctl.enableZoom=false},{capture:true,passive:true})}
   const scr=()=>{const e=document.scrollingElement;return clamp(e.scrollTop/Math.max(1,e.scrollHeight-innerHeight),0,1)};let force=null,ph='';
-  let G=0,orb=0,bareC=false;const capt=ST?[...document.querySelectorAll('#caps>*')]:[];
+  let G=0,hold=1,orb=0,bareC=false;const capt=ST?[...document.querySelectorAll('#caps>*')]:[];
   /* G is how far down the page we are; sp drives the shared fade, which some styles run backwards */
   function story(dt){if(!LIFT)return;const g=force??scr();
     if(ST){G=still||force!=null?g:G+(g-G)*(1-Math.exp(-dt*7));if(Math.abs(g-G)<2e-5)G=g;sp=ST==='build'?1-clamp((G-.38)/.60,0,1):ST==='drawing'?1-clamp((G-.60)/.38,0,1):0}
     else if(XP){G=still||force!=null?g:G+(g-G)*(1-Math.exp(-dt*7));if(Math.abs(g-G)<2e-5)G=g;const LP=.20;sp=clamp((G-LP)/(1-LP),0,1);lm=lmT=150*clamp((G-.008)/(LP-.018),0,1)}
     else{sp=still||force!=null?g:sp+(g-sp)*(1-Math.exp(-dt*7));if(Math.abs(g-sp)<2e-5)sp=g;G=sp}
+    hold=1-sst(.80,.965,G);                                      // 1 moving, 0 still
     Lf=sst(0,.05,sp)*2+clamp((sp-.03)/.70,0,1)*(LN+2);U.cov.value=sst(14,60,Lf);U.gone.value=1-.72*sst(30,125,Lf);U.push.value=.022*(1-sst(10,46,Lf))+.05*(1-sst(0,16,Lf));U.front.value=sp<.18?9:lerp(1.12,-.10,sst(.18,.90,sp)*.35+.65*clamp((sp-.18)/.72,0,1));U.white.value=sst(.46,.92,sp);
     if(ST){const n=capt.length;capt.forEach((c,i)=>{const[a,b]=c.dataset.r.split(' ').map(Number),o=sst(a,a+.035,G)*(1-sst(b-.035,b,G));c.style.opacity=o;c.style.visibility=o>.01?'visible':'hidden'});
       if(ST==='build'){U.pol.value=G>.24?9:lerp(-.2,1.45,sst(.0,.20,G));U.bld.value=G>.38?9:lerp(-.2,1.42,sst(.15,.375,G));bareC=G<.50;U.shd.value=sst(.16,.34,G)}
       if(ST!=='build'){Lf=0;U.cov.value=0;U.gone.value=1;U.push.value=.072;bareC=false}
       if(ST==='drawing'){U.bp.value=lerp(-2.6,2.6,rise(.14,.56,G));if(G>.58)U.bp.value=9;U.shd.value=sst(-1.2,1.4,U.bp.value)}
-      if(ST==='weather'){const w=G<.42?lerp(6,S.maxWind,sst(.05,.36,G)):lerp(S.maxWind,14,sst(.44,.62,G));target=Math.round(w);const l=Math.round(150*sst(.62,.80,G)/5)*5;if(l!==lmT){lmT=l;lui()}const k=G>.90?2:1;if(k!==kind){kind=k;lui()}ui();orb=1.25*G}
+      if(ST==='weather'){const w=G<.42?lerp(6,S.maxWind,sst(.05,.36,G)):lerp(S.maxWind,14,sst(.44,.62,G));target=Math.round(w*hold);const l=Math.round(150*sst(.62,.80,G)/5)*5;if(l!==lmT){lmT=l;lui()}const k=G>.90?2:1;if(k!==kind){kind=k;lui()}ui();orb=1.25*G}
       if(ST==='slice'){U.cut.value=G<.06?9:G<.5?lerp(1.75,-.02,rise(.06,.36,G)):lerp(-.02,-1.75,rise(.64,.94,G));U.cov.value=sst(1.2,-1.4,U.cut.value);U.push.value=.072*sst(-1.75,-1.2,U.cut.value);if(G>.945)U.cut.value=-9;orb=.62*sst(.0,.95,G);bareC=G>.9}
       if(ST==='tour'){U.cut.value=G<.44?9:lerp(1.9,-1.9,sst(.44,.56,G));if(G>.565)U.cut.value=-9;U.cov.value=sst(.44,.58,G);U.push.value=.072*(1-sst(.44,.56,G));bareC=G>.9}}
     fly.visible=caster.visible=Lf<LE&&U.cut.value>-5&&(ST!=='drawing'||true);hw.visible=!(ST&&U.cut.value<-5);for(const c of hw.children)if(c.userData.fly===undefined)c.userData.fly=!pegs.includes(c)&&c.visible;const v=Lf<LE;for(const c of hw.children)if(c.userData.fly)c.visible=v;
@@ -513,7 +514,7 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
     const h=document.documentElement,q=(G<.05?'a':G>.95?'c':'b')+(U.front.value<(ST?.80:XP?(W/Hh<1?.955:.91):.925)?'t':'')+(U.front.value<.33?'n':U.front.value<.80?'m':'')+((ST?bareC:sp>.6)?'i':'');if(q!==ph){ph=q;h.classList.toggle('at0',q[0]==='a');h.classList.toggle('at1',q[0]==='c');h.classList.toggle('wt',q.includes('t'));h.classList.toggle('wn',q.includes('n'));h.classList.toggle('mid',q.includes('m'));const br=q.includes('i');h.classList.toggle('bare',br);if(ST==='tour'||ST==='drawing')return;for(const[k,n]of XP?[['door',br?'Cover':'Door'],['fabric',br?'Inner':'Fabric'],['corner',br?'Groundsheet':'Corner']]:[['fabric',br?'Joint':'Fabric']])document.querySelector(`[data-v=${k}]`).textContent=n}
     h.style.setProperty('--st',sst(XP?.89:.93,XP?1.02:1.06,U.front.value).toFixed(3));h.style.setProperty('--sh',(sst(.45,.85,U.front.value)).toFixed(3))}
   /* the inner and the groundsheet follow the cover up, each a little later and not as far */
-  function stack(dt){if(!XP)return;const n=W/Hh<1,c=(n?{door:1.75,fabric:2.6,corner:1.9}:{door:.75,fabric:.85,corner:1.0})[now_]||0,i=(n?{fabric:1.05,corner:1.6}:{corner:.85})[now_]||0,k=force!=null?1:1-Math.exp(-dt*3.2);gapC+=((sp>.5?c:0)-gapC)*k;gapI+=((sp>.5?i:0)-gapI)*k;const f=still?0:sst(.45,.8,sp);U.up.value=inn.group.position.y=YI*rise(.13,.74,sp)+gapI+f*.010*Math.sin(t*.8-.9);mat.group.position.y=-.302+YS*(1-Math.exp(-YI*rise(.13,.74,sp)/YS*1.15))/(1-Math.exp(-YI/YS*1.15))+f*.008*Math.sin(t*.8-1.8);mat.group.visible=sp>.24}
+  function stack(dt){if(!XP)return;const n=W/Hh<1,c=(n?{door:1.75,fabric:2.6,corner:1.9}:{door:.75,fabric:.85,corner:1.0})[now_]||0,i=(n?{fabric:1.05,corner:1.6}:{corner:.85})[now_]||0,k=force!=null?1:1-Math.exp(-dt*3.2);gapC+=((sp>.5?c:0)-gapC)*k;gapI+=((sp>.5?i:0)-gapI)*k;const f=still?0:hold*sst(.45,.8,sp);U.up.value=inn.group.position.y=YI*rise(.13,.74,sp)+gapI+f*.010*Math.sin(t*.8-.9);mat.group.position.y=-.302+YS*(1-Math.exp(-YI*rise(.13,.74,sp)/YS*1.15))/(1-Math.exp(-YI/YS*1.15))+f*.008*Math.sin(t*.8-1.8);mat.group.visible=sp>.24}
   const tags=XP?[...document.querySelectorAll('#tags>*')]:[],tp=new T.Vector3(),rt_=new T.Vector3();
   const dims=ST==='drawing'?[...document.querySelectorAll('#dims>*')]:[],da_=new T.Vector3(),db_=new T.Vector3();
   function measure(){const o=(1-sst(.52,.60,G))*sst(0,1,1);$('dims').style.opacity=o;$('dims').style.visibility=o>.01?'visible':'hidden';if(o<.01)return;const L=info.corners,x0=Math.min(...L.map(c=>c[0])),x1=Math.max(...L.map(c=>c[0])),z1=Math.max(...L.map(c=>c[2]));const F_=D2.info.clear?[D2.info.clear[0],D2.info.clear[2]]:D2.info.foot?[-D2.info.foot[0],D2.info.foot[0]]:[-1.05,1.05];let my=0,mx=0;for(let i=0;i<nv;i++)if(mean[i*3+1]>my){my=mean[i*3+1];mx=mean[i*3]}
@@ -547,12 +548,12 @@ ${MDW?`fSn=0.;fDome=0.;diffuseColor.rgb=green;`:`float dens=.02+.42*smoothstep(.
   /* ---------- frame ---------- */
   let ready=0,avg=16,t=0,ct=3,last=0,fr=0,slow=0,seen=0;const off=snowM.uniforms.off.value,vel=snowM.uniforms.vel.value;
   function step(dt){
-    story(dt);t+=dt;stack(dt);kmh+=(target-kmh)*(1-Math.exp(-dt*1.6));const w=kmh/60;const st=MDW?0:sst(.52,1.02,w);
+    story(dt);t+=dt;stack(dt);kmh+=(target-kmh)*(1-Math.exp(-dt*1.6));const kh=kmh*hold,w=kh/60;const st=MDW?0:sst(.52,1.02,w);
     U.time.value=t;U.wind.value=w*1.2;U.storm.value=st;
     lm+=(lmT-lm)*(1-Math.exp(-dt*2.2));const lk_=LIFT?1-sst(.42,.80,sp):1,lm_=lm*lk_,nt=sst(0,110,lm_),wh=U.white.value;U.night.value=nt;U.envT.value.set(lerp(1,.125,nt),lerp(1,.165,nt),lerp(1,.25,nt));
     tmp.set(kind===0,kind===1,kind===2);kw.lerp(tmp,1-Math.exp(-dt*3.5));U.lampW.value.copy(kw);if(LIFT){const m=(envAvg[0]+envAvg[1]+envAvg[2])/3,e=U.envT.value;e.set(lerp(e.x,Math.min(3,.62/envAvg[0]),wh),lerp(e.y,Math.min(3,.62/envAvg[1]),wh),lerp(e.z,Math.min(3,.62/envAvg[2]),wh));key_.intensity=wh*(S.key??(XP?1.9:1.5));dome.intensity=wh*(S.dome??(XP?.95:1.15))}const li=Math.pow(lm_/160,1.15)*.40;U.lampC.value.set(0,0,0);for(let i=0;i<3;i++)U.lampC.value.addScaledVector(lc3[i],kw.getComponent(i)*lk[i]*li);
-    ct+=dt*(still?0:lerp(.55,1.3,sst(.1,.8,w)));if(INNER)inn.show(ST&&(U.bld.value<1.3||U.bp.value<5)?9:kind);if((LIFT&&Lf<LE&&((fr&1)===0||force!=null))||(!INNER&&(fr&1)===0)){cloth(ct,LIFT?kmh*(1-(XP?.70:.55)*sst(4,40,Lf)):kmh);if(LIFT)fittings(t);rig(t,w)}else if(LIFT&&Lf>=LE)fittings(t)
-    if(!still){vel.set(.88*(.4+kmh/3.6*.62),MDW?.12*Math.sin(t*.7):-1.05+.35*w,.47*(.4+kmh/3.6*.62));off.addScaledVector(vel,dt*(MDW?.27:1.2));if(drift)drift.uniforms.adv.value+=dt*(kmh/3.6)*.55}
+    ct+=dt*(still?0:lerp(.55,1.3,sst(.1,.8,w)));if(INNER)inn.show(ST&&(U.bld.value<1.3||U.bp.value<5)?9:kind);if((LIFT&&Lf<LE&&((fr&1)===0||force!=null))||(!INNER&&(fr&1)===0)){cloth(ct,LIFT?kh*(1-(XP?.70:.55)*sst(4,40,Lf)):kmh);if(LIFT)fittings(t);rig(t,w)}else if(LIFT&&Lf>=LE)fittings(t)
+    if(!still){vel.set(.88*(.4+kh/3.6*.62),MDW?.12*Math.sin(t*.7):-1.05+.35*w,.47*(.4+kh/3.6*.62));off.addScaledVector(vel,dt*(MDW?.27:1.2));if(drift)drift.uniforms.adv.value+=dt*(kh/3.6)*.55}
     snowM.uniforms.amt.value=(LIFT&&sp>.9?0:1)*(MDW?1:lerp(.05,.30,sst(.05,.5,w))+.7*st)*(LIFT?1-sst(.20,.42,sp):1);if(LIFT&&drift)U.wind.value*=1-sst(.20,.42,sp);
     const cl=MDW?1:.80+.20*Math.sin(t*.13)+.12*Math.sin(t*.31+1);sun.intensity=S.sunE*cl*(1-.88*st)*(1-nt)*(1-.6*nt)*(1-wh);sunC.setRGB(...S.sunC).multiplyScalar(sun.intensity);
     scene.environmentIntensity=lerp(1.0,.74,st);scene.fog.density=MDW?.0008:lerp(.0035,.046,st);const f=lerp(.38,.27,st);skyU.fogc.value.setRGB(f*.97,f,f*1.055);{const e=U.envT.value;scene.fog.color.setRGB(f*.97*e.x,f*e.y,f*1.055*e.z)}

@@ -172,7 +172,7 @@ h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing
  const row=(a,b,f)=>{const e=el('button',a);if(b)e.append(el('span',b));e.onclick=f;return e},say=(...n)=>box.replaceChildren(...n),open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v)};
  const menu=msg=>say(...(msg?[el('p',msg)]:[]),row('Landscape',`${L} × ${k}`,()=>go(L,k)),row('Portrait',`${k} × ${L}`,()=>go(k,L)));
  async function go(w,h){if(busy)return;busy=true;stop=false;const p=el('p','Getting ready'),bar=el('i');say(p,bar,row('Cancel','',()=>{stop=true}));document.documentElement.classList.add('filming');let msg='';
-  try{const m=await import('./film.js');const t0=performance.now();const blob=await m.record({w,h,cancelled:()=>stop,progress:x=>{bar.style.setProperty('--p',x*100+'%');const s=(performance.now()-t0)/1000/x*(1-x);p.textContent=x>.04?(s>75?`About ${Math.round(s/60)} min left`:`About ${Math.max(1,Math.round(s/5)*5)} s left`):'Drawing every frame'}});
+  try{const m=await import('./film-adf55f4d.js');const t0=performance.now();const blob=await m.record({w,h,cancelled:()=>stop,progress:x=>{bar.style.setProperty('--p',x*100+'%');const s=(performance.now()-t0)/1000/x*(1-x);p.textContent=x>.04?(s>75?`About ${Math.round(s/60)} min left`:`About ${Math.max(1,Math.round(s/5)*5)} s left`):'Drawing every frame'}});
    if(blob)film={blob,name:`${SCENE.id}-${w}x${h}-60fps.mp4`}}
   catch(e){console.error(e);msg=e.code==='encoder'?"This browser can't make video at this size. Try Chrome on a computer.":'The video stopped before it finished. Close other tabs and try again.'}
   document.documentElement.classList.remove('filming');busy=false;film?done():menu(msg)}

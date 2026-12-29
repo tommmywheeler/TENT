@@ -47,7 +47,7 @@ window.SCENE={...TENTS[pick()],...(wet()?WET[pick()]:{}),layers:true,lumens:0};S
 /* quick start: a trimmed copy of the 3D engine from the same place, and every file the first picture needs asked for before the engine has arrived */
 {const m=document.createElement('script'),D=SCENE.dir+'/',M=SCENE.theme==='meadow';m.type='importmap';m.textContent=JSON.stringify({imports:{three:'./engine.js','three/addons/controls/OrbitControls.js':'./engine.js'}});document.head.append(m);
  window.PRE=Object.fromEntries([D+'yscene.json',D+'yrest.json',...['l/crumple','l/slab_n',...(M?['l/turf_d']:['l/speck','l/rA_n','l/rB_n','l/rC_n','l/rD_n','l/soil_n','l/snow_n','l/soil_d']),'l/slab_d','l/rA_d','l/rB_d','l/rC_d','l/rD_d',...['gN','gMi','glow','warm',...(SCENE.rain?['envr','viewr']:['env','viewy']),'gM','floor4'].map(f=>D+f)].map(f=>f+'.webp')].map(f=>[f,fetch(f)]));
- for(const f of['engine.js','app-feb89ff1.js','inner.js']){const k=document.createElement('link');k.rel='modulepreload';k.href=f;document.head.append(k)}}
+ for(const f of['engine.js','app-4ce455f7.js','inner-cba211e5.js']){const k=document.createElement('link');k.rel='modulepreload';k.href=f;document.head.append(k)}}
 </script>
 <style>
 /* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */
@@ -171,7 +171,7 @@ h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing
  $('tags').append(...LAYERS[s.id].map(([a,b])=>{const d=document.createElement('div'),n=el('b','');n.innerHTML=a.replace(' and frame','<i> and frame</i>');d.append(n,el('span',b));return d}));
  $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_${s.rain?'r':'d'}${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>
-<script type="module" src="app-feb89ff1.js"></script>
+<script type="module" src="app-4ce455f7.js"></script>
 <div id="save" hidden><div class="box" id="sbox" hidden></div><button id="sbtn" aria-label="Save as video" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14"/></svg></button></div>
 <script>
 {const box=document.getElementById('sbox'),btn=document.getElementById('sbtn'),el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||''}),small=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700,k=small?1080:2160,L=small?1920:3840;

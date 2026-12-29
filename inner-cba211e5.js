@@ -43,8 +43,11 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
         vec2 e=lampAt(vW,nB);totalEmissiveRadiance+=lampC*(cC*e.x*.55+cT*e.y*.75)*5.;}`,
       ao:'reflectedLight.indirectDiffuse*=fA;reflectedLight.indirectSpecular*=fA*fA*.35;reflectedLight.directSpecular*=.45;',extra:lx});
     const me=new T.Mesh(g,m);me.castShadow=me.receiveShadow=true;g3.add(me)}
+  /* brand colours: UL300 has charcoal poles with neon zips and webbing, UL200 has yellow poles */
+  const tint=g=>{const c=g.attributes.aC.array,id=window.SCENE.id,red=id==='mongar'?[50,53,56]:id==='cloud-up'?[238,178,8]:null,gold=id==='mongar'?[178,244,0]:null;
+    for(let i=0;i<c.length;i+=3){const r=c[i],v=c[i+1],b=c[i+2];if(red&&(r>150&&v<70&&b<80||id==='cloud-up'&&r===179&&v===182&&b===188)){c[i]=red[0];c[i+1]=red[1];c[i+2]=red[2]}else if(gold&&r>195&&v>140&&v<200&&b<60){c[i]=gold[0];c[i+1]=gold[1];c[i+2]=gold[2]}}};
   /* ---- tapes, bindings and zips ---- */
-  if(info.b.tP){const g=geo('t',[['position','P',3],['normal','N',4,1],['uv','U',2],['aC','C',3,1],['aK','K',1],['aA','A',1,1]]);
+  if(info.b.tP){const g=geo('t',[['position','P',3],['normal','N',4,1],['uv','U',2],['aC','C',3,1],['aK','K',1],['aA','A',1,1]]);tint(g);
     const m=patch(new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.75}),{solid:true,vp:'attribute vec3 aC;attribute float aK,aA;varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;',v:'vC=aC*aC;vK=aK;vA=aA;vU=uv;vW=position;',
       fp:`varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;uniform vec3 sunD,sunC;${NOISE}${LAMP}float zH,zM;const vec3 TEETH=${v3(info.teeth||[.035,.032,.032])},STITCH=${v3(info.stitch||[.30,.30,.31])};`,
       color:`{float k=floor(vK+.5),u=vU.x,s=vU.y;vec3 c=vC;float f=fwidth(s/.0011);float w=1.-smoothstep(.25,.7,f);c*=1.+w*.28*(sin(s/.0011*6.283)*(sin(u*70.)*.5+.5)-.25);zH=w*.00012*sin(s/.0011*6.283);zM=0.;
@@ -55,7 +58,7 @@ export function buildInner({T,patch,v3,scene,U,SUN,env,NOISE,data,phone}){
       ao:'reflectedLight.indirectDiffuse*=.35+.65*vA;reflectedLight.indirectSpecular*=vA*.6;',extra:lx});
     const me=new T.Mesh(g,m);me.castShadow=me.receiveShadow=true;g3.add(me)}
   /* ---- hardware ---- */
-  {const g=geo('h',[['position','P',3],['normal','N',4,1],['uv','U',2],['aC','C',3,1],['aK','K',1],['aA','A',1,1]]);
+  {const g=geo('h',[['position','P',3],['normal','N',4,1],['uv','U',2],['aC','C',3,1],['aK','K',1],['aA','A',1,1]]);tint(g);
     /* make every triangle face the way its shading does */
     {const p=g.attributes.position.array,n=g.attributes.normal.array,x=g.index.array;for(let i=0;i<x.length;i+=3){const a=x[i]*3,b=x[i+1]*3,c=x[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],q=x[i]*4;if((uy*vz-uz*vy)*n[q]+(uz*vx-ux*vz)*n[q+1]+(ux*vy-uy*vx)*n[q+2]<0){const t=x[i+1];x[i+1]=x[i+2];x[i+2]=t}}}
     const m=patch(new T.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:0}),{solid:true,...(window.SCENE.style==='build'?{build:'if(wq.y>(abs(vK-1.)<.5?pol:bld))discard;'}:{}),vp:'attribute vec3 aC;attribute float aK,aA;varying vec3 vC,vW;varying vec2 vU;varying float vK,vA;',v:'vC=aC*aC;vK=aK;vA=aA;vU=uv;vW=position;',

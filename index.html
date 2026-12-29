@@ -39,7 +39,7 @@ window.SCENE={...TENTS[pick()],layers:true,lumens:0};SCENE.wind=SCENE.maxWind;do
 /* quick start: a trimmed copy of the 3D engine from the same place, and every file the first picture needs asked for before the engine has arrived */
 {const m=document.createElement('script'),D=SCENE.dir+'/',M=SCENE.theme==='meadow';m.type='importmap';m.textContent=JSON.stringify({imports:{three:'./engine.js','three/addons/controls/OrbitControls.js':'./engine.js'}});document.head.append(m);
  window.PRE=Object.fromEntries([D+'yscene.json',D+'yrest.json',...['l/crumple','l/slab_n',...(M?['l/turf_d']:['l/speck','l/rA_n','l/rB_n','l/rC_n','l/rD_n','l/soil_n','l/snow_n','l/soil_d']),'l/slab_d','l/rA_d','l/rB_d','l/rC_d','l/rD_d',...['gN','gMi','glow','warm','env','viewy','gM','floor4'].map(f=>D+f)].map(f=>f+'.webp')].map(f=>[f,fetch(f)]));
- for(const f of['engine.js','app-6d39f262.js','inner.js']){const k=document.createElement('link');k.rel='modulepreload';k.href=f;document.head.append(k)}}
+ for(const f of['engine.js','app-299d0192.js','inner.js']){const k=document.createElement('link');k.rel='modulepreload';k.href=f;document.head.append(k)}}
 </script>
 <style>
 /* One picture, one typeface, no boxes: the ridge fills the screen and the words sit on it. */
@@ -148,7 +148,7 @@ h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing
  $('tags').append(...LAYERS[s.id].map(([a,b])=>{const d=document.createElement('div'),n=el('b','');n.innerHTML=a.replace(' and frame','<i> and frame</i>');d.append(n,el('span',b));return d}));
  $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_d${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>
-<script type="module" src="app-6d39f262.js"></script>
+<script type="module" src="app-299d0192.js"></script>
 <nav id="dots" aria-label="Tent"></nav><script>
 document.getElementById('dots').append(...[['river-pro','#C8201C'],['mongar','#BFFF00'],['cloud-up','#D9CDBE']].map(([k,c])=>{const a=document.createElement('a');a.href='#'+k;a.style.setProperty('--c',c);a.setAttribute('aria-label',TENTS[k].name);if(k===SCENE.id)a.setAttribute('aria-current','page');return a}))</script>
 </body>

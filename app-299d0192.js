@@ -574,6 +574,36 @@ async function main() {
   }
   const LA = LIFT && D3.B("lA");
   let c0 = null, n0 = null;
+  const seams = (() => {
+    const m = /* @__PURE__ */ new Map(), o = [];
+    for (let i = 0; i < nv; i++) {
+      const k = Math.round(mean[i * 3] * 2e4) + "," + Math.round(mean[i * 3 + 1] * 2e4) + "," + Math.round(mean[i * 3 + 2] * 2e4), g = m.get(k);
+      g ? g.push(i) : m.set(k, [i]);
+    }
+    for (const g of m.values()) g.length > 1 && o.push(Int32Array.from(g));
+    return o;
+  })();
+  function sew() {
+    for (const g of seams) {
+      let x = 0, y = 0, z = 0, l = 255;
+      for (const i of g)
+        x += n0[i * 3], y += n0[i * 3 + 1], z += n0[i * 3 + 2], l = Math.min(l, LA[i]);
+      const d = 1 / (Math.hypot(x, y, z) || 1);
+      for (const i of g)
+        n0[i * 3] = x * d, n0[i * 3 + 1] = y * d, n0[i * 3 + 2] = z * d, LA[i] = l;
+    }
+  }
+  function hold_() {
+    for (const g of seams) {
+      const n = g.length;
+      for (let c = 0; c < 3; c++) {
+        let s = 0;
+        for (let j = 0; j < n; j++) s += pos[g[j] * 3 + c];
+        s /= n;
+        for (let j = 0; j < n; j++) pos[g[j] * 3 + c] = s;
+      }
+    }
+  }
   function rest() {
     const w = 1 - sst(8, 36, Lf);
     if (!(w <= 0)) {
@@ -582,6 +612,7 @@ async function main() {
         const g = new T.BufferGeometry();
         g.setAttribute("position", new T.BufferAttribute(c0, 3)), g.setIndex(new T.BufferAttribute(idx, 1)), g.computeVertexNormals(), n0 = g.attributes.normal.array;
         for (let i = 0; i < n0.length; i++) n0[i] *= D3.info.sg;
+        sew();
       }
       for (let j = 0, q = 0; j < nv; j++, q += 3) {
         const d = (pos[q] - c0[q]) * n0[q] + (pos[q + 1] - c0[q + 1]) * n0[q + 1] + (pos[q + 2] - c0[q + 2]) * n0[q + 2], l = Math.max(0, LA[j] * 78e-5 - 6e-3), x = -d;
@@ -608,7 +639,7 @@ async function main() {
       const c = CF[k], o = k * n;
       for (let i = 0; i < n; i++) pos[i] += c * modesF[o + i];
     }
-    if (LIFT && rest(kmh2), lift(t2), WA) {
+    if (LIFT && rest(kmh2), hold_(), lift(t2), WA) {
       WA.e.normals(WA.pos.p, WA.nor.p, WA.ix, idx.length, nv), aP.needsUpdate = aN.needsUpdate = !0;
       return;
     }

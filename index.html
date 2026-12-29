@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Terranova tents in their weather</title>
+<!-- Rebrand concept, not affiliated with any tent maker. Terrain: swisstopo -->
 <meta name="claude:search" content="Interactive 3D tent viewer for a Terranova rebrand concept: a red four-season tent on a snowy ridge, a neon green tent in a high meadow facing the Matterhorn, and a light backpacking tent in soft hills. Scroll to light each tent from inside, then lift its cover, inner tent and groundsheet apart as the landscape fades to white. Drag to turn it.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +80,15 @@ canvas:active{cursor:grabbing}
 #tags b{display:block;font-weight:500;font-size:16px}#tags span{display:block;font-size:14px;opacity:.68}#tags i{font-style:normal}
 @media(max-aspect-ratio:1/1){#tags>*{padding:0;text-align:right}#tags>*::before{display:none}#tags b{font-size:14px}#tags span,#tags i{display:none}}
 </style>
+<style>
+/* no text: only the picture, plus three dots to change tent */
+#ui,#tags,#hint,#end,#load:not(.bad)>*{visibility:hidden!important}#ui *,#tags *{visibility:hidden!important}
+#dots{position:fixed;z-index:9;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;pointer-events:none}
+#dots a{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center}
+#dots a::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0003}
+#dots a[aria-current]::before{box-shadow:0 0 0 3px #fff,0 0 0 4px #0004}
+#dots a:focus-visible{outline:2px solid #fff;border-radius:50%}
+</style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="3D view of the tent. Scroll to light it up, then separate its layers. Drag to turn around it."></canvas>
@@ -139,5 +149,7 @@ h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing
  $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_d${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>
 <script type="module" src="app-6d39f262.js"></script>
+<nav id="dots" aria-label="Tent"></nav><script>
+document.getElementById('dots').append(...[['river-pro','#C8201C'],['mongar','#BFFF00'],['cloud-up','#D9CDBE']].map(([k,c])=>{const a=document.createElement('a');a.href='#'+k;a.style.setProperty('--c',c);a.setAttribute('aria-label',TENTS[k].name);if(k===SCENE.id)a.setAttribute('aria-current','page');return a}))</script>
 </body>
 </html>

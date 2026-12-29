@@ -499,7 +499,38 @@ async function main() {
       o.position.set(t2[i * 4], t2[i * 4 + 1], t2[i * 4 + 2]), o.rotation.set((r() - 0.5) * 0.3, r() * 6.28, (r() - 0.5) * 0.3), o.scale.setScalar(t2[i * 4 + 3]), o.updateMatrix(), me.setMatrixAt(i, o.matrix);
     me.receiveShadow = !0, me.frustumCulled = !1, phone ? me.layers.set(1) : me.layers.enable(1), scene.add(me), stat.push(me);
   }
-  const nv = info.N, K = info.modes, nf = info.frames, mean = B("tMean"), modes = B("tModes"), coef = B("tCoef"), idx = B("tIdx"), cs = info.cmax / 32767 / 127, WA = await (async () => {
+  function tidy(m) {
+    if (!MDW) return m;
+    const P = B("tPid"), n = P.length, D4 = (i, j) => Math.hypot(m[i * 3] - m[j * 3], m[i * 3 + 1] - m[j * 3 + 1], m[i * 3 + 2] - m[j * 3 + 2]), of = (...k) => {
+      const o = [];
+      for (let i = 0; i < n; i++) k.includes(P[i]) && o.push(i);
+      return o;
+    }, near = (i, L) => {
+      let d = 9, b = 0;
+      for (const j of L) {
+        const e = D4(i, j);
+        e < d && (d = e, b = j);
+      }
+      return [b, d];
+    };
+    if (S.id === "cloud-up") {
+      const hood = of(0), under = of(1);
+      for (const i of under) {
+        const [j, d] = near(i, hood), w = 1 - sst(0.03, 0.065, d);
+        m[i * 3] += 7e-3 * w, m[i * 3 + 1] -= 4e-3 * w;
+      }
+      for (const i of hood) {
+        const w = sst(0.02, 0.08, near(i, of(6, 8))[1]);
+        m[i * 3] -= 4e-3 * w, m[i * 3 + 1] += 3e-3 * w;
+      }
+    }
+    return m;
+  }
+  const nv = info.N, K = info.modes, nf = info.frames, mean = tidy(B("tMean")), modes = B("tModes"), coef = B("tCoef"), idx = S.id === "mongar" ? (() => {
+    const P = B("tPid"), I = B("tIdx"), o = [];
+    for (let i = 0; i < I.length; i += 3) P[I[i]] !== 41 && o.push(I[i], I[i + 1], I[i + 2]);
+    return new I.constructor(o);
+  })() : B("tIdx"), cs = info.cmax / 32767 / 127, WA = await (async () => {
     try {
       const e = (await WebAssembly.instantiate(Uint8Array.from(atob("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"), (c) => c.charCodeAt(0)))).instance.exports, need = (nv * 3 * (K + 3 + (FILM ? D3.info.modes : 0)) + idx.length + nv * 8) * 4 + 2e5;
       e.memory.grow(Math.ceil(need / 65536));
@@ -532,7 +563,15 @@ async function main() {
     const g = new T.BufferGeometry();
     g.setAttribute("position", tg.attributes.aR), g.setIndex(new T.BufferAttribute(idx, 1)), g.computeVertexNormals(), tg.setAttribute("aRn", g.attributes.normal);
   }
-  tg.setAttribute("aD", new T.BufferAttribute(B("tAtt"), 3)), tg.setAttribute("aPid", new T.BufferAttribute(B("tPid"), 1)), tg.setAttribute("aA", new T.BufferAttribute(B("tAO"), 1, !0)), tg.setIndex(new T.BufferAttribute(idx, 1));
+  {
+    const d = B("tAtt");
+    if (S.id === "cloud-up") {
+      const P = B("tPid");
+      for (let i = 0; i < P.length; i++) P[i] === 0 && (d[i * 3] = d[i * 3 + 1] = d[i * 3 + 2] = 0.5);
+    }
+    tg.setAttribute("aD", new T.BufferAttribute(d, 3));
+  }
+  tg.setAttribute("aPid", new T.BufferAttribute(B("tPid"), 1)), tg.setAttribute("aA", new T.BufferAttribute(B("tAO"), 1, !0)), tg.setIndex(new T.BufferAttribute(idx, 1));
   let LMw = null;
   const CF = new Float32Array(K), LV = S.gusts, LK = FILM ? D3.info.modes : 0, LN = LIFT ? D3.info.frames : 0, LE = XP ? 1e9 : LN, LC = FILM && D3.B("lC"), LT = FILM && D3.B("lT"), lk1 = LIFT ? D3.info.cmax / 32767 / 127 : 0, LM = FILM ? (() => {
     const a = D3.B("lM"), w = WA ? LMw = WA.F(a.length) : null, o = w ? w.a : new Float32Array(a.length), n = mean.length / 3;
@@ -573,7 +612,34 @@ async function main() {
     }
   }
   const LA = LIFT && D3.B("lA");
-  let c0 = null, n0 = null;
+  let c0 = null, n0 = null, taut = null;
+  function tame() {
+    if (!MDW) return;
+    if (!taut) {
+      const c2 = calm0, P = B("tPid"), L = seams.map((g) => g[0]).filter((i) => c2[i * 3 + 1] > 0.12);
+      taut = new Float32Array(nv);
+      for (let i = 0; i < nv; i++) {
+        let d = 9;
+        const x = c2[i * 3], y = c2[i * 3 + 1], z = c2[i * 3 + 2];
+        for (const j of L) {
+          const e = (c2[j * 3] - x) ** 2 + (c2[j * 3 + 1] - y) ** 2 + (c2[j * 3 + 2] - z) ** 2;
+          e < d && (d = e);
+        }
+        let k = 0.22 + 0.78 * sst(0, 0.3, Math.sqrt(d));
+        S.id === "mongar" ? (k *= 0.06 + 0.94 * sst(0.04, 0.4, Math.min(Math.hypot(x, y - 0.95, z - 0.5), Math.hypot(x, y - 0.95, z + 0.5))), P[i] === 41 && (k *= 0.5)) : P[i] <= 2 && (k *= P[i] === 2 ? 0.55 : 0.2), taut[i] = k;
+      }
+      for (const g of seams) {
+        let k = 1;
+        for (const i of g) k = Math.min(k, taut[i]);
+        for (const i of g) taut[i] = k;
+      }
+    }
+    const c = calm0;
+    for (let j = 0, q = 0; j < nv; j++, q += 3) {
+      const k = taut[j];
+      pos[q] = c[q] + (pos[q] - c[q]) * k, pos[q + 1] = c[q + 1] + (pos[q + 1] - c[q + 1]) * k, pos[q + 2] = c[q + 2] + (pos[q + 2] - c[q + 2]) * k;
+    }
+  }
   const seams = (() => {
     const m = /* @__PURE__ */ new Map(), o = [];
     for (let i = 0; i < nv; i++) {
@@ -639,7 +705,7 @@ async function main() {
       const c = CF[k], o = k * n;
       for (let i = 0; i < n; i++) pos[i] += c * modesF[o + i];
     }
-    if (LIFT && rest(kmh2), hold_(), lift(t2), WA) {
+    if (LIFT && tame(), rest(kmh2), hold_(), lift(t2), WA) {
       WA.e.normals(WA.pos.p, WA.nor.p, WA.ix, idx.length, nv), aP.needsUpdate = aN.needsUpdate = !0;
       return;
     }

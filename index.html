@@ -88,6 +88,19 @@ canvas:active{cursor:grabbing}
 #dots a::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0003}
 #dots a[aria-current]::before{box-shadow:0 0 0 3px #fff,0 0 0 4px #0004}
 #dots a:focus-visible{outline:2px solid #fff;border-radius:50%}
+/* save the scroll as a film */
+#save{position:fixed;z-index:10;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));font:500 15px/1.3 "Hanken Grotesk",system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#save[hidden]{display:none}
+#save button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+#save>button{width:44px;height:44px;border-radius:50%;background:rgba(20,22,26,.62);display:grid;place-items:center}
+#save svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#save .box{width:248px;padding:8px;border-radius:14px;background:rgb(24,26,30)}
+#save .box[hidden]{display:none}
+#save .box button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:8px;text-align:left}
+#save .box button:hover{background:rgba(255,255,255,.1)}#save .box span{color:rgba(255,255,255,.68);font-size:13px;font-variant-numeric:tabular-nums}
+#save .box p{margin:0;padding:10px 12px;font-variant-numeric:tabular-nums}#save .box i{display:block;height:3px;margin:0 12px 8px;border-radius:2px;background:linear-gradient(to right,#fff var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+#save :focus-visible{outline:2px solid #fff;outline-offset:2px}
+.filming{overflow:hidden}.filming body{background:#000}.filming #c{object-fit:contain;pointer-events:none;background:#000}.filming #dots{visibility:hidden}
 </style>
 </head>
 <body>
@@ -149,6 +162,25 @@ h1{font-weight:500;font-size:clamp(32px,4.2vw,60px);line-height:1;letter-spacing
  $('load').querySelector('b').textContent=s.load;$('load').style.setProperty('--poster',`url(${s.dir}/poster_d${innerWidth>innerHeight?'l':'p'}.webp)`)}
 </script>
 <script type="module" src="app-aad6513f.js"></script>
+<div id="save" hidden><div class="box" id="sbox" hidden></div><button id="sbtn" aria-label="Save as video" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M5 19.5h14"/></svg></button></div>
+<script>
+{const box=document.getElementById('sbox'),btn=document.getElementById('sbtn'),el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||''}),small=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700,k=small?1080:2160,L=small?1920:3840;
+ let busy=false,stop=false,film=null;
+ const row=(a,b,f)=>{const e=el('button',a);if(b)e.append(el('span',b));e.onclick=f;return e},say=(...n)=>box.replaceChildren(...n),open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v)};
+ const menu=msg=>say(...(msg?[el('p',msg)]:[]),row('Landscape',`${L} × ${k}`,()=>go(L,k)),row('Portrait',`${k} × ${L}`,()=>go(k,L)));
+ async function go(w,h){if(busy)return;busy=true;stop=false;const p=el('p','Getting ready'),bar=el('i');say(p,bar,row('Cancel','',()=>{stop=true}));document.documentElement.classList.add('filming');let msg='';
+  try{const m=await import('./film.js');const t0=performance.now();const blob=await m.record({w,h,cancelled:()=>stop,progress:x=>{bar.style.setProperty('--p',x*100+'%');const s=(performance.now()-t0)/1000/x*(1-x);p.textContent=x>.04?(s>75?`About ${Math.round(s/60)} min left`:`About ${Math.max(1,Math.round(s/5)*5)} s left`):'Drawing every frame'}});
+   if(blob)film={blob,name:`${SCENE.id}-${w}x${h}-60fps.mp4`}}
+  catch(e){console.error(e);msg=e.code==='encoder'?"This browser can't make video at this size. Try Chrome on a computer.":'The video stopped before it finished. Close other tabs and try again.'}
+  document.documentElement.classList.remove('filming');busy=false;film?done():menu(msg)}
+ function done(msg){say(el('p',msg||'Your video is ready.'),row('Save video',`${Math.round(film.blob.size/1e6)} MB`,save),row('Make another','',()=>{film=null;menu()}))}
+ async function save(){try{if(window.claude?.use){const d=await claude.use('downloads');if(!d)return done("Saving isn't available in this view.");await d.save({filename:film.name,data:film.blob});done('Saved.')}
+   else{const a=el('a');a.href=URL.createObjectURL(film.blob);a.download=film.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}}
+  catch(e){done(e.code==='declined'?'Not saved. It is still here if you want it.':e.code==='rate_limited'?'Wait a moment, then try again.':"It couldn't be saved here. Try opening the page in a browser.")}}
+ /* only offered where the finished file can really be saved */
+ const show=()=>{document.getElementById('save').hidden=false};if(!window.VideoEncoder){}else if(window.claude?.use)claude.use('downloads').then(d=>d&&show(),()=>{});else show();
+ menu();btn.onclick=()=>open(box.hidden)}
+</script>
 <nav id="dots" aria-label="Tent"></nav><script>
 document.getElementById('dots').append(...[['river-pro','#C8201C'],['mongar','#BFFF00'],['cloud-up','#D9CDBE']].map(([k,c])=>{const a=document.createElement('a');a.href='#'+k;a.style.setProperty('--c',c);a.setAttribute('aria-label',TENTS[k].name);if(k===SCENE.id)a.setAttribute('aria-current','page');return a}))</script>
 </body>

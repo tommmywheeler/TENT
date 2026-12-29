@@ -661,12 +661,12 @@ async function main() {
     calm[k] = s / nf;
   }
   const lc = document.createElement("canvas");
-  lc.width = 1024, lc.height = 256;
+  lc.width = 2048, lc.height = 512;
   {
     const g = lc.getContext("2d");
-    g.fillStyle = "#000", g.fillRect(0, 0, 1024, 256), g.fillStyle = "#fff";
-    const [vx, vy, vw, vh] = $("mark").closest("svg").getAttribute("viewBox").split(" ").map(Number), k = 1e3 / vw;
-    g.setTransform(k, 0, 0, k, 512 - (vx + vw / 2) * k, 128 - (vy + vh / 2) * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd");
+    g.fillStyle = "#000", g.fillRect(0, 0, 2048, 512), g.fillStyle = "#fff";
+    const [vx, vy, vw, vh] = $("mark").closest("svg").getAttribute("viewBox").split(" ").map(Number), k = 2e3 / vw;
+    g.setTransform(k, 0, 0, k, 1024 - (vx + vw / 2) * k, 256 - (vy + vh / 2) * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd");
   }
   const lt = new T.CanvasTexture(lc);
   lt.anisotropy = 8, PART = 1;
@@ -1195,9 +1195,10 @@ wx=position.x;`), q.fragmentShader = q.fragmentShader.replace("void main() {", "
     cam.position.copy(tg_).add(V().setFromSpherical(ax));
   }
   const tg_ = new T.Vector3();
+  let film = null;
   function size() {
-    W = innerWidth, Hh = innerHeight, LIFT && phone && W === lastW && Math.abs(Hh - lastH) < 130 && (Hh = Math.max(Hh, lastH)), lastW = W, lastH = Hh, LIFT && (R.domElement.style.height = Hh + "px");
-    const cap = Math.sqrt((phone ? 3e6 : 56e5) / (W * Hh)), p = Math.min(ps, cap);
+    film ? (W = film.w / film.r, Hh = film.h / film.r) : (W = innerWidth, Hh = innerHeight), !film && LIFT && phone && W === lastW && Math.abs(Hh - lastH) < 130 && (Hh = Math.max(Hh, lastH)), lastW = W, lastH = Hh, R.domElement.style.height = film ? "100%" : Hh + "px";
+    const cap = Math.sqrt((phone ? 3e6 : 56e5) / (W * Hh)), p = film ? film.r : Math.min(ps, cap);
     R.setPixelRatio(p), R.setSize(W, Hh, !1);
     const w = Math.floor(W * p), h = Math.floor(Hh * p);
     FW = w, FH = h, sw = sh = 0, b1.setSize(W >> 2, Hh >> 2), b2.setSize(W >> 2, Hh >> 2), mF.uniforms.r.value.set(w, h);
@@ -1412,7 +1413,28 @@ wx=position.x;`), q.fragmentShader = q.fragmentShader.replace("void main() {", "
       return last = performance.now(), R.setAnimationLoop(loop), a.reduce((x, y) => x + y, 0) / n;
     } });
   };
-  R.setAnimationLoop(loop);
+  window.FILM = { async open(w, h) {
+    for (; !here; ) await new Promise((r) => setTimeout(r, 100));
+    const sph = () => new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), turn = (s) => {
+      const q = sph();
+      q.theta += s.a, q.radius *= s.k, cam.position.copy(ctl.target).add(V().setFromSpherical(q)), base.copy(cam.position);
+    };
+    R.setAnimationLoop(null);
+    const own = now_ === "ridge", c = sph();
+    go("ridge", !0);
+    const d = sph(), was = own ? { a: c.theta - d.theta, k: c.radius / d.radius } : { a: 0, k: 1 };
+    film = { w, h, r: Math.min(w, h) / (w < h ? 430 : 1080) }, size(), go("ridge", !0), turn(was), busy = 0, kd = 1, force = 0;
+    for (let i = 0; i < 40; i++)
+      idle = 0, step(1 / 30);
+    return {
+      frame(p) {
+        return force = p, idle = 0, busy = 0, kd = 1, fr = 0, step(1 / 60), draw(), R.domElement;
+      },
+      close() {
+        film = null, force = null, size(), go("ridge", !0), turn(was), idle = 0, last = performance.now(), R.setAnimationLoop(loop);
+      }
+    };
+  } }, R.setAnimationLoop(loop);
 }
 addEventListener("hashchange", () => {
   window.pick() !== S.id && location.reload();

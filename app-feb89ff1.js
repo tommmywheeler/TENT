@@ -806,9 +806,9 @@ async function main() {
      /* beads that sit where they fell, swell and are replaced */
      vec3 bead(vec2 p,float s,float fw,float am){float vis=1.-smoothstep(.15,.40,fw/s);if(vis<=0.)return vec3(0.);vec2 g=p/s,i=floor(g);vec4 h=r4(i+s*977.);float t=fract(rt*(.03+.06*h.z)+h.x);vec2 v=fract(g)-.5-(h.xy-.5)*.46;v.y*=mix(1.,.72,h.z);float r=(.13+.27*h.w*h.w)*smoothstep(0.,.12,t)*(1.-smoothstep(.96,1.,t))*step(1.-am,h.z)+1e-4,l=length(v)/r,m=(1.-smoothstep(.72,1.02,l));return vec3(v/r*m,m)*vis;}
      /* one drop per cell slides down, leaving a wet thread and a few small beads behind it */
-     vec3 rill(vec2 p,float w,float hh,float sp,float am,float fw){float vis=1.-smoothstep(.0022,.0062,fw);if(vis<=0.)return vec3(0.);float c=floor(p.x/w);vec4 a=r4(vec2(c,w*631.));float y=p.y/hh+rt*sp*(.45+1.1*a.x)+a.y*9.,k=floor(y),f=y-k;vec4 b=r4(vec2(c+k*7.,w*91.+k));if(b.z>am)return vec3(0.);
-       float wg=(sin(p.y*31.+b.x*6.3)*.11+sin(p.y*83.+b.y*6.3)*.045),dx=((fract(p.x/w)-.5)-(b.x-.5)*.42-wg)*w,dy=(f-.10)*hh;float r=.0040+.0026*b.y,l=length(vec2(dx,dy*(dy>0.?.42:.95)))/r,m=1.-smoothstep(.70,1.02,l);
-       float tw=mix(.0027,.0010,f)*step(.10,f)*(1.-smoothstep(.55,.98,f))+1e-5,tm=(1.-smoothstep(.55,1.,abs(dx)/tw));vec2 q=vec2(dx,p.y-(floor(p.y/.013)+.5)*.013)/(.0020+.0012*a.z);float qm=(1.-smoothstep(.6,1.,length(q)))*step(.14,f)*step(f,.92);
+     vec3 rill(vec2 p,float w,float hh,float sp,float am,float fw){float vis=1.-smoothstep(.0014,.0036,fw);if(vis<=0.)return vec3(0.);float c=floor(p.x/w);vec4 a=r4(vec2(c,w*631.));float y=p.y/hh+rt*sp*(.45+1.1*a.x)+a.y*9.,k=floor(y),f=y-k;vec4 b=r4(vec2(c+k*7.,w*91.+k));if(b.z>am)return vec3(0.);
+       float wg=(sin(p.y*37.+b.x*6.3)*.13+sin(p.y*117.+b.y*6.3)*.05),dx=((fract(p.x/w)-.5)-(b.x-.5)*.42-wg)*w,dy=(f-.10)*hh;float r=.0015+.0011*b.y,l=length(vec2(dx,dy*(dy>0.?.42:.95)))/r,m=1.-smoothstep(.70,1.02,l);
+       float tw=mix(.0011,.0004,f)*step(.10,f)*(1.-smoothstep(.55,.98,f))+1e-5,tm=(1.-smoothstep(.55,1.,abs(dx)/tw));vec2 q=vec2(dx,p.y-(floor(p.y/.0052)+.5)*.0052)/(.0007+.0006*a.z);float qm=(1.-smoothstep(.6,1.,length(q)))*step(.14,f)*step(f,.92);
        vec3 o=vec3(vec2(dx,dy*.45)/r*m,m);o=mix(o,vec3(q*.9,.9),qm*(1.-m));o.x+=dx/tw*tm*.75*(1.-m)*(1.-qm);o.z=max(o.z,tm*.55);return o*vis;}` : ""}
      float occ(vec3 a,vec3 b,vec3 c,vec3 r){a=(a-c)/r;b=(b-c)/r;vec3 d=b-a;float t=clamp(-dot(a,d)/dot(d,d),0.,1.);return smoothstep(.84,1.10,length(a+d*t));}vec2 fB;${NOISE}
      float ln(float x,float w){float f=fwidth(x);return (1.-smoothstep(w,w+f*1.3,abs(x)))*min(1.,w*2.6/f);}`,
@@ -848,7 +848,7 @@ ${MDW ? "fSn=0.;fDome=0.;diffuseColor.rgb=green;" : `float dens=.02+.42*smoothst
       
       fB=cr*(1.-fHem)+vec2(sign(fract(g.x)-.5)*gl.x,sign(fract(g.y)-.5)*gl.y)*vis*${MDW ? ".022" : ".10"};
       ${RAIN ? `{vec3 rn=normalize(vRn),aw=fwidth(vR);bool fz=abs(rn.z)>abs(rn.x);vec2 p=vec2(fz?vR.x:vR.z,vR.y*1.22);float fw=max(aw.y*1.22,fz?aw.x:aw.z),steep=smoothstep(.12,.45,sqrt(max(0.,1.-rn.y*rn.y)));
-        vec3 a=bead(p,.0085,fw,.80),b=bead(p*mat2(.8,.6,-.6,.8)+3.1,.017,fw,.42),c=rill(p,.046,.40,.30,.80,fw)*steep,d=rill(p+vec2(.013,.2),.083,.62,.52,.62,fw)*steep;
+        vec3 a=bead(p,.0030,fw,.85),b=bead(p*mat2(.8,.6,-.6,.8)+3.1,.0062,fw,.50),c=rill(p,.021,.30,.26,.62,fw)*steep,d=rill(p+vec2(.013,.2),.037,.52,.48,.55,fw)*steep;
         vec3 o=a*.8;o=mix(o,b,b.z);o=mix(o,c,smoothstep(0.,.3,c.z));o=mix(o,d,smoothstep(0.,.3,d.z));o*=(1.-.8*fHem)*wet*(gl_FrontFacing?1.:0.);wN=o.xy;wM=o.z;
         float sh=fb(vec2(p.x*9.,p.y*2.6+rt*.55))*.6+fb(p*24.+vec2(0.,rt*.9))*.4;wF=wet*(.55+.45*smoothstep(.35,.62,sh));
         fB*=mix(1.,.45,wF);fB+=(vec2(vn(p*vec2(70.,26.)+vec2(0.,rt*2.2)),vn(p*vec2(70.,26.)+vec2(7.,rt*2.2)))-.5)*.05*wF*steep;
@@ -1182,14 +1182,14 @@ wx=position.x;`), q.fragmentShader = q.fragmentShader.replace("void main() {", "
       blendSrcAlpha: T.OneFactor,
       blendDstAlpha: T.OneMinusSrcAlphaFactor,
       uniforms: { ...U, ps: { value: 800 } },
-      vertexShader: `uniform float rt,rain,ps,night;uniform vec3 envT,lampC;varying float ag;varying vec4 h;varying vec3 col;${RND}
+      vertexShader: `uniform float rt,rain,ps,night;uniform vec3 envT,lampC;varying float ag,cv;varying vec4 h;varying vec3 col;${RND}
      void main(){vec4 a=r4(vec2(float(gl_VertexID),${gr ? "7." : "3."}));float T=.34+.34*a.x,u=rt/T+a.y,k=floor(u);ag=fract(u)/${gr ? ".42" : ".36"};h=r4(vec2(float(gl_VertexID)+k*3.,a.z*60.+k));vec3 n=normalize(normal);float ex=max(0.,dot(n,normalize(vec3(-.24,1.,-.13))));
-      if(ag>1.||h.x>rain*${gr ? ".85" : ".24*smoothstep(.10,.85,ex)"}){gl_Position=vec4(2.);gl_PointSize=0.;return;}
-      vec3 p=position+n*.004+(h.yzw-.5)*vec3(.02,0.,.02);float s=${gr ? "(.0065+.0115*h.w*h.w)" : "(.0045+.0095*h.w*h.w)"}*(.55+.75*sqrt(ag))${gr ? "*1.25" : ""};p.y+=s*.55;vec4 v=viewMatrix*vec4(p,1.);v.z+=.03;gl_Position=projectionMatrix*v;gl_PointSize=clamp(s*2.*ps/-v.z,2.,96.);
+      if(ag>1.||h.x>rain*${gr ? ".85" : ".60*smoothstep(.10,.85,ex)"}){gl_Position=vec4(2.);gl_PointSize=0.;return;}
+      vec3 p=position+n*.004+(h.yzw-.5)*vec3(.02,0.,.02);float s=${gr ? "(.0042+.0068*h.w*h.w)" : "(.0020+.0030*h.w*h.w)"}*(.55+.75*sqrt(ag))${gr ? "*1.25" : ""};p.y+=s*.55;vec4 v=viewMatrix*vec4(p,1.);v.z+=.03;gl_Position=projectionMatrix*v;float z_=s*2.*ps/-v.z;gl_PointSize=clamp(z_,2.,96.);cv=min(1.,z_*z_*.25);
       vec3 L=p-vec3(0.,.55,0.);col=envT*vec3(.30,.335,.38)+lampC*${v3(S.TR)}*${gr ? ".10/(.25+dot(L,L))" : ".34"};}`,
-      fragmentShader: `varying float ag;varying vec4 h;varying vec3 col;void main(){vec2 c=vec2(gl_PointCoord.x*2.-1.,1.-gl_PointCoord.y*2.);float m=0.,fw=max(.09,2./max(2.,1./fwidth(gl_PointCoord.x)));
+      fragmentShader: `varying float ag,cv;varying vec4 h;varying vec3 col;void main(){vec2 c=vec2(gl_PointCoord.x*2.-1.,1.-gl_PointCoord.y*2.);float m=0.,fw=max(.09,2./max(2.,1./fwidth(gl_PointCoord.x)));
       for(int i=0;i<6;i++){float f=float(i),q=fract(h.y+f*.618),an=1.5708+(q-.5)*2.5,sp=.55+.65*fract(h.z+f*.37);vec2 d=vec2(cos(an),sin(an))*sp*ag*1.05+vec2(0.,-.75-1.15*ag*ag*sp*.55);float r=fw*(.55+.7*fract(h.w+f*.71));m+=(1.-smoothstep(r*.35,r,length((c-d)*vec2(1.,.8))));}
-      float mist=(1.-smoothstep(0.,1.,length((c-vec2(0.,-.55))*vec2(1.,1.7))))*.38*(1.-ag);float a=clamp(m*(1.-ag*ag)*.85+mist,0.,1.);a*=.55;gl_FragColor=vec4(col*(1.+.6*m)*a,a*.85);}`
+      float mist=(1.-smoothstep(0.,1.,length((c-vec2(0.,-.55))*vec2(1.,1.7))))*.38*(1.-ag);float a=clamp(m*(1.-ag*ag)*.85+mist,0.,1.);${gr ? "a*=.50*cv;" : "float so=1.-smoothstep(.1,1.,length(c));a=mix(so*(1.-ag),a,smoothstep(.10,.30,1.-fw*3.))*.17*cv;"}gl_FragColor=vec4(col*${gr ? "(1.+.6*m)" : ".85"}*a,a*.85);}`
     });
     {
       const m = new Dots(tg, PM(!1));

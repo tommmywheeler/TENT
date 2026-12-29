@@ -661,12 +661,13 @@ async function main() {
     calm[k] = s / nf;
   }
   const lc = document.createElement("canvas");
-  lc.width = 2048, lc.height = 512;
+  lc.width = 4096, lc.height = 256;
+  let lz = 0;
   {
     const g = lc.getContext("2d");
-    g.fillStyle = "#000", g.fillRect(0, 0, 2048, 512), g.fillStyle = "#fff";
-    const [vx, vy, vw, vh] = $("mark").closest("svg").getAttribute("viewBox").split(" ").map(Number), k = 2e3 / vw;
-    g.setTransform(k, 0, 0, k, 1024 - (vx + vw / 2) * k, 256 - (vy + vh / 2) * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd");
+    g.fillStyle = "#000", g.fillRect(0, 0, 4096, 256), g.fillStyle = "#fff";
+    const [vx, vy, vw, vh] = $("mark").closest("svg").getAttribute("viewBox").split(" ").map(Number), tw = vw + 120 + S.num.w, k = 4e3 / tw;
+    lz = 0.548 * tw / vw * 4096 / 4e3, g.setTransform(k, 0, 0, k, 48 - vx * k, 128 - (vy + vh / 2) * k), g.fill(new Path2D($("mark").getAttribute("d")), "evenodd"), g.translate(vw + 120, 0), g.fill(new Path2D(S.num.d), "evenodd");
   }
   const lt = new T.CanvasTexture(lc);
   lt.anisotropy = 8, PART = 1;
@@ -699,7 +700,7 @@ async function main() {
       green*=1.-.35*(smoothstep(${MDW ? ".05,.034" : ".030,.012"},vD.z)*(1.-fHem));${S.fade ? `green=mix(green,${v3(S.fade)},smoothstep(.55,.06,vR.y)*.85*(1.-fHem)*(1.-flap)*(${S.fadeP.map((p) => `step(abs(pid-${p}.),.5)`).join("+")}));` : ""}
       ${S.fade ? "{float d=length(vT),w=fwidth(d);green*=1.-.20*(1.-smoothstep(.026,.026+w,d));green*=1.-.40*ln(d-.0225,.0006);}" : ""}
       /* printed name */
-      vec2 lq=(vL-lp.xy)/vec2(lp.z,lp.z*.25)+.5;float lg_=texture2D(logo,lq).r;if(abs(pid-lp.w)<.5){vec2 q=lq;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){fLogo=lg_;green=mix(green,${v3(S.ink)},fLogo*.93);}}
+      vec2 lq=(vL-lp.xy)/vec2(lp.z,lp.z*.0625)+.5;float lg_=texture2D(logo,lq).r;if(abs(pid-lp.w)<.5){vec2 q=lq;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){fLogo=lg_;green=mix(green,${v3(S.ink)},fLogo*.93);}}
       /* wind-packed grains, thick along the pole seams and the lee panels */
       vec3 nw=normalize(vRn);float upw=nw.y;
 ${MDW ? "fSn=0.;fDome=0.;diffuseColor.rgb=green;" : `float dens=.02+.42*smoothstep(.40,.74,fb(u*2.6+pid*7.))+.30*exp(-vD.x*22.)+.22*exp(-vD.y*26.)+.16*smoothstep(.35,.95,upw)+.16*exp(-vD.z*9.);
@@ -762,7 +763,7 @@ ${MDW ? "fSn=0.;fDome=0.;diffuseColor.rgb=green;" : `float dens=.02+.42*smoothst
         vec3 paper=vec3(2.6);gl_FragColor=vec4(mix(paper*(1.-hatch),vec3(.012,.013,.016),l),1.);}
         gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.95,.12,.03),smoothstep(.007,.004,abs(vW.x-bp)));` : ST ? "if(cut<4.)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.6),smoothstep(.009,.005,cut-vW.x));" : "",
     solid: !0,
-    extra: { bulbs: { value: info.bulbs.map((b) => new T.Vector3(...b)) }, crump: { value: X.crumple }, speck: { value: X.speck }, logo: { value: lt }, lp: { value: new T.Vector4(...info.lp || [-0.625, 0.165, 0.66], info.logoPanel) }, sunD: { value: SUN }, sunC: { value: new T.Color() } }
+    extra: { bulbs: { value: info.bulbs.map((b) => new T.Vector3(...b)) }, crump: { value: X.crumple }, speck: { value: X.speck }, logo: { value: lt }, lp: { value: new T.Vector4(S.lp[0], S.lp[1], lz, info.logoPanel) }, sunD: { value: SUN }, sunC: { value: new T.Color() } }
   }), sunC = new T.Color(), obc = flyM.onBeforeCompile;
   flyM.onBeforeCompile = (s) => {
     obc(s), s.uniforms.sunC = { value: sunC };

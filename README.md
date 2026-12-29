@@ -14,6 +14,10 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Link straight to a tent with `#river-pro`, `#mongar` or `#cloud-up`.
 
+The green and white tents also have a heavy rain scene: press the drop, or use `#mongar/rain` and `#cloud-up/rain`.
+
+The download button saves the scroll as a five second film, at 60 or 30 frames a second.
+
 Earlier versions (Tests 1 to 9) are in this repo's history, up to 28 December 2026.
 
 ## Files

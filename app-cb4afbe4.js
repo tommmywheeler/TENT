@@ -699,7 +699,7 @@ async function main() {
       green*=1.-.35*(smoothstep(${MDW ? ".05,.034" : ".030,.012"},vD.z)*(1.-fHem));${S.fade ? `green=mix(green,${v3(S.fade)},smoothstep(.55,.06,vR.y)*.85*(1.-fHem)*(1.-flap)*(${S.fadeP.map((p) => `step(abs(pid-${p}.),.5)`).join("+")}));` : ""}
       ${S.fade ? "{float d=length(vT),w=fwidth(d);green*=1.-.20*(1.-smoothstep(.026,.026+w,d));green*=1.-.40*ln(d-.0225,.0006);}" : ""}
       /* printed name */
-      if(abs(pid-lp.w)<.5){vec2 q=(vL-lp.xy)/vec2(lp.z,lp.z*.25)+.5;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){fLogo=texture2D(logo,q).r;green=mix(green,${v3(S.ink)},fLogo*.93);}}
+      vec2 lq=(vL-lp.xy)/vec2(lp.z,lp.z*.25)+.5;float lg_=texture2D(logo,lq).r;if(abs(pid-lp.w)<.5){vec2 q=lq;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){fLogo=lg_;green=mix(green,${v3(S.ink)},fLogo*.93);}}
       /* wind-packed grains, thick along the pole seams and the lee panels */
       vec3 nw=normalize(vRn);float upw=nw.y;
 ${MDW ? "fSn=0.;fDome=0.;diffuseColor.rgb=green;" : `float dens=.02+.42*smoothstep(.40,.74,fb(u*2.6+pid*7.))+.30*exp(-vD.x*22.)+.22*exp(-vD.y*26.)+.16*smoothstep(.35,.95,upw)+.16*exp(-vD.z*9.);
